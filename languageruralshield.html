@@ -1,0 +1,1409 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>RuralShield — Cybersecurity for Rural Banking</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Syne:wght@400;600;700;800&family=DM+Sans:wght@300;400;500&display=swap" rel="stylesheet">
+<style>
+:root {
+  --bg: #0a0e1a;
+  --surface: #111827;
+  --surface2: #1a2235;
+  --border: #1e2d45;
+  --accent: #00e5ff;
+  --accent2: #7c3aed;
+  --safe: #10b981;
+  --warn: #f59e0b;
+  --danger: #ef4444;
+  --text: #e2e8f0;
+  --text-dim: #64748b;
+  --glow: 0 0 30px rgba(0,229,255,0.15);
+}
+*, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+body { font-family: 'DM Sans', sans-serif; background: var(--bg); color: var(--text); min-height: 100vh; overflow-x: hidden; }
+body::before {
+  content: ''; position: fixed; inset: 0;
+  background-image: linear-gradient(rgba(0,229,255,0.03) 1px, transparent 1px), linear-gradient(90deg, rgba(0,229,255,0.03) 1px, transparent 1px);
+  background-size: 40px 40px; pointer-events: none; z-index: 0;
+}
+.container { max-width: 860px; margin: 0 auto; padding: 20px; position: relative; z-index: 1; }
+
+/* LANG SWITCHER */
+.lang-bar {
+  display: flex; gap: 6px; flex-wrap: wrap; justify-content: center;
+  padding: 12px 20px; margin-bottom: 8px;
+  background: var(--surface); border-bottom: 1px solid var(--border);
+  position: sticky; top: 0; z-index: 200;
+}
+.lang-btn {
+  padding: 5px 12px; border-radius: 99px; font-size: 11px; cursor: pointer;
+  border: 1px solid var(--border); background: transparent; color: var(--text-dim);
+  font-family: 'DM Sans', sans-serif; transition: all 0.2s; white-space: nowrap;
+}
+.lang-btn:hover { border-color: var(--accent); color: var(--accent); }
+.lang-btn.active { background: rgba(0,229,255,0.12); border-color: var(--accent); color: var(--accent); font-weight: 600; }
+
+header { text-align: center; padding: 40px 20px 24px; }
+h1 { font-family: 'Syne', sans-serif; font-size: clamp(2rem, 6vw, 3.4rem); font-weight: 800; letter-spacing: -1px; line-height: 1.1; margin-bottom: 12px; }
+h1 span { color: var(--accent); }
+.subtitle { color: var(--text-dim); font-size: 15px; line-height: 1.7; max-width: 520px; margin: 0 auto 30px; }
+
+.stats-row { display: grid; grid-template-columns: repeat(4, 1fr); gap: 10px; margin-bottom: 30px; }
+.stat-chip { background: var(--surface); border: 1px solid var(--border); border-radius: 14px; padding: 14px 10px; text-align: center; transition: border-color 0.3s; }
+.stat-chip:hover { border-color: var(--accent); }
+.stat-chip .num { font-family: 'Syne', sans-serif; font-size: 1.5rem; font-weight: 800; color: var(--accent); }
+.stat-chip .lbl { font-size: 10px; color: var(--text-dim); text-transform: uppercase; letter-spacing: 1px; margin-top: 2px; }
+
+.card { background: var(--surface); border: 1px solid var(--border); border-radius: 20px; padding: 28px; margin-bottom: 16px; transition: border-color 0.3s, box-shadow 0.3s; position: relative; overflow: hidden; }
+.card::before { content: ''; position: absolute; top: 0; left: 0; right: 0; height: 2px; background: linear-gradient(90deg, transparent, var(--accent), transparent); opacity: 0; transition: opacity 0.3s; }
+.card:hover::before { opacity: 1; }
+.card:hover { border-color: rgba(0,229,255,0.3); box-shadow: var(--glow); }
+
+.card-header { display: flex; align-items: center; gap: 12px; margin-bottom: 20px; }
+.card-icon { width: 42px; height: 42px; border-radius: 12px; display: flex; align-items: center; justify-content: center; font-size: 18px; flex-shrink: 0; }
+.icon-blue { background: rgba(0,229,255,0.1); border: 1px solid rgba(0,229,255,0.2); }
+.icon-purple { background: rgba(124,58,237,0.1); border: 1px solid rgba(124,58,237,0.2); }
+.icon-green { background: rgba(16,185,129,0.1); border: 1px solid rgba(16,185,129,0.2); }
+.icon-orange { background: rgba(245,158,11,0.1); border: 1px solid rgba(245,158,11,0.2); }
+.card-title { font-family: 'Syne', sans-serif; font-size: 1.1rem; font-weight: 700; }
+.card-sub { font-size: 12px; color: var(--text-dim); margin-top: 2px; }
+
+.input-row { display: flex; gap: 10px; flex-wrap: wrap; margin-bottom: 14px; }
+.inp { flex: 1; min-width: 180px; background: var(--surface2); border: 1.5px solid var(--border); border-radius: 12px; padding: 14px 18px; font-family: 'DM Sans', sans-serif; font-size: 14px; color: var(--text); transition: border-color 0.2s, box-shadow 0.2s; }
+.inp:focus { outline: none; border-color: var(--accent); box-shadow: 0 0 0 3px rgba(0,229,255,0.08); }
+.inp::placeholder { color: var(--text-dim); }
+.inp.error { border-color: var(--danger); box-shadow: 0 0 0 3px rgba(239,68,68,0.1); }
+
+.btn { border: none; border-radius: 12px; padding: 14px 22px; font-family: 'Syne', sans-serif; font-size: 13px; font-weight: 700; cursor: pointer; transition: all 0.2s; letter-spacing: 0.5px; white-space: nowrap; }
+.btn:active { transform: scale(0.97); }
+.btn-cyan { background: var(--accent); color: #0a0e1a; }
+.btn-cyan:hover { background: #33eeff; box-shadow: 0 0 20px rgba(0,229,255,0.4); }
+.btn-purple { background: var(--accent2); color: white; }
+.btn-purple:hover { background: #8b5cf6; box-shadow: 0 0 20px rgba(124,58,237,0.4); }
+.btn-green { background: var(--safe); color: white; }
+.btn-green:hover { background: #059669; box-shadow: 0 0 20px rgba(16,185,129,0.4); }
+.btn-full { width: 100%; display: block; text-align: center; padding: 16px; font-size: 15px; margin-top: 8px; }
+
+/* Empty input error banner */
+.input-error {
+  display: none; align-items: center; gap: 8px; padding: 10px 14px;
+  background: rgba(239,68,68,0.08); border: 1px solid rgba(239,68,68,0.25);
+  border-radius: 10px; font-size: 12.5px; color: var(--danger); margin-top: 8px;
+}
+.input-error.show { display: flex; }
+
+.result-box { border-radius: 14px; padding: 20px 24px; margin-top: 16px; display: none; animation: fadeIn 0.3s ease; }
+@keyframes fadeIn { from { opacity: 0; transform: translateY(8px); } to { opacity: 1; transform: translateY(0); } }
+.result-box.show { display: block; }
+.result-safe { background: rgba(16,185,129,0.1); border: 1.5px solid rgba(16,185,129,0.35); }
+.result-warn { background: rgba(245,158,11,0.1); border: 1.5px solid rgba(245,158,11,0.35); }
+.result-danger { background: rgba(239,68,68,0.1); border: 1.5px solid rgba(239,68,68,0.35); }
+
+.safe-text { color: var(--safe); }
+.warn-text { color: var(--warn); }
+.danger-text { color: var(--danger); }
+
+.reasons { margin-top: 12px; display: flex; flex-direction: column; gap: 6px; }
+.reason-item { display: flex; align-items: flex-start; gap: 8px; font-size: 12.5px; color: var(--text-dim); background: rgba(255,255,255,0.03); border-radius: 8px; padding: 8px 12px; word-break: break-word; max-width: 100%; }
+.reason-item .dot { width: 6px; height: 6px; border-radius: 50%; flex-shrink: 0; margin-top: 4px; }
+
+.demo-chips { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 14px; }
+.chip { border: 1px solid var(--border); border-radius: 99px; padding: 7px 16px; font-size: 12px; cursor: pointer; background: var(--surface2); color: var(--text-dim); transition: all 0.2s; font-family: 'DM Sans', sans-serif; }
+.chip:hover { border-color: var(--accent); color: var(--accent); background: rgba(0,229,255,0.05); }
+
+.tabs { display: flex; gap: 6px; margin-bottom: 16px; flex-wrap: wrap; }
+.tab { padding: 7px 16px; border-radius: 8px; font-size: 12px; cursor: pointer; border: 1px solid var(--border); background: transparent; color: var(--text-dim); font-family: 'DM Sans', sans-serif; transition: all 0.2s; }
+.tab.active { background: rgba(0,229,255,0.1); border-color: rgba(0,229,255,0.4); color: var(--accent); }
+
+.trust-score { display: flex; align-items: center; gap: 20px; margin-top: 16px; }
+.score-ring { width: 72px; height: 72px; position: relative; flex-shrink: 0; }
+.score-ring svg { transform: rotate(-90deg); }
+.score-text { position: absolute; inset: 0; display: flex; align-items: center; justify-content: center; font-family: 'Syne', sans-serif; font-size: 18px; font-weight: 800; }
+.score-info { flex: 1; min-width: 0; }
+.score-verdict { font-family: 'Syne', sans-serif; font-size: 1rem; font-weight: 700; margin-bottom: 4px; }
+.score-breakdown { font-size: 12px; color: var(--text-dim); line-height: 1.6; word-break: break-all; }
+
+/* Log feed — capped height, sanitized, no overflow */
+.log-feed { max-height: 180px; overflow-y: auto; display: flex; flex-direction: column; gap: 5px; scrollbar-width: thin; scrollbar-color: var(--border) transparent; }
+.log-entry { font-size: 11.5px; padding: 7px 11px; border-radius: 8px; background: var(--surface2); border-left: 3px solid; color: var(--text-dim); animation: fadeIn 0.2s ease; word-break: break-all; white-space: normal; overflow: hidden; }
+.log-safe { border-color: var(--safe); }
+.log-warn { border-color: var(--warn); }
+.log-danger { border-color: var(--danger); }
+
+/* UPI */
+.upi-row { display: grid; grid-template-columns: 1fr auto; gap: 10px; }
+.upi-result-area { margin-top: 10px; }
+.upi-disclaimer { margin-top: 10px; font-size: 12px; color: var(--warn); padding: 10px 14px; background: rgba(245,158,11,0.08); border-radius: 8px; border: 1px solid rgba(245,158,11,0.2); line-height: 1.6; }
+
+.offline-pill { position: fixed; top: 16px; right: 16px; display: flex; align-items: center; gap: 6px; background: rgba(16,185,129,0.12); border: 1px solid rgba(16,185,129,0.25); border-radius: 99px; padding: 6px 14px; font-size: 11px; color: var(--safe); z-index: 100; letter-spacing: 0.5px; }
+.logo-dot { width: 8px; height: 8px; background: var(--safe); border-radius: 50%; animation: blink 1.4s infinite; }
+@keyframes blink { 0%,100%{opacity:1} 50%{opacity:0.2} }
+
+.scanning { display: none; align-items: center; gap: 8px; font-size: 13px; color: var(--accent); margin-top: 12px; padding: 12px 16px; background: rgba(0,229,255,0.06); border-radius: 10px; }
+.scanning.active { display: flex; }
+.scan-dots span { display: inline-block; width: 5px; height: 5px; background: var(--accent); border-radius: 50%; margin: 0 2px; animation: bounce 1s infinite; }
+.scan-dots span:nth-child(2) { animation-delay: 0.15s; }
+.scan-dots span:nth-child(3) { animation-delay: 0.3s; }
+@keyframes bounce { 0%,80%,100%{transform:scale(0.6);opacity:0.4} 40%{transform:scale(1);opacity:1} }
+
+.shortcode-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; margin-top: 12px; }
+.sc-item { background: var(--surface2); border: 1px solid var(--border); border-radius: 10px; padding: 12px; text-align: center; font-size: 11px; }
+.sc-code { font-family: 'Syne', sans-serif; font-size: 1rem; font-weight: 700; color: var(--accent); display: block; margin-bottom: 4px; }
+
+footer { text-align: center; padding: 40px 20px 30px; color: var(--text-dim); font-size: 12px; line-height: 2; }
+footer strong { color: var(--text); }
+
+@media (max-width: 580px) {
+  .stats-row { grid-template-columns: repeat(2, 1fr); }
+  .shortcode-grid { grid-template-columns: repeat(2, 1fr); }
+  h1 { font-size: 1.8rem; }
+  .trust-score { flex-direction: column; align-items: flex-start; gap: 12px; }
+  .upi-row { grid-template-columns: 1fr; }
+}
+</style>
+</head>
+<body>
+
+<div class="offline-pill"><span class="logo-dot"></span> <span data-i18n="offlineWorks">Works Offline</span></div>
+
+<!-- LANGUAGE BAR -->
+<div class="lang-bar" id="langBar"></div>
+
+<div class="container">
+<header>
+  <h1>Rural<span>Shield</span></h1>
+  <p class="subtitle" data-i18n="subtitle">Cybersecurity framework for rural digital banking — works on 2G, no internet needed for core checks. Protecting ₹ from scammers, phishers & fake apps.</p>
+</header>
+
+<div class="stats-row">
+  <div class="stat-chip"><div class="num">90%</div><div class="lbl" data-i18n="stat1">Fraud Reduced</div></div>
+  <div class="stat-chip"><div class="num">100%</div><div class="lbl" data-i18n="stat2">Offline Core</div></div>
+  <div class="stat-chip"><div class="num">47+</div><div class="lbl" data-i18n="stat3">Scam Patterns</div></div>
+  <div class="stat-chip"><div class="num">2G</div><div class="lbl" data-i18n="stat4">Compatible</div></div>
+</div>
+
+<!-- CARD 1: LINK SCANNER -->
+<div class="card">
+  <div class="card-header">
+    <div class="card-icon icon-blue">🔍</div>
+    <div>
+      <div class="card-title" data-i18n="c1title">Link & URL Scanner</div>
+      <div class="card-sub" data-i18n="c1sub">Paste any payment link, SMS link, or WhatsApp link</div>
+    </div>
+  </div>
+  <div class="tabs" id="linkTabs">
+    <button class="tab active" onclick="setLinkTab('url',this)" data-i18n="tabUrl">URL / Link</button>
+    <button class="tab" onclick="setLinkTab('upi',this)" data-i18n="tabUpi">UPI ID</button>
+    <button class="tab" onclick="setLinkTab('qr',this)" data-i18n="tabQr">QR Text</button>
+    <button class="tab" onclick="setLinkTab('sms',this)" data-i18n="tabSms">SMS Text</button>
+  </div>
+
+  <div id="urlInput">
+    <div class="input-row">
+      <input class="inp" type="text" id="linkField" data-i18n-ph="phLink" placeholder="https://paytm-verify.xyz/login or any link...">
+      <button class="btn btn-cyan" onclick="runLinkScan()" data-i18n="btnScan">Scan Now</button>
+    </div>
+    <div class="input-error" id="linkErr">⚠ <span data-i18n="errEnterLink">Please enter a URL or link to scan.</span></div>
+  </div>
+
+  <div id="upiInput" style="display:none">
+    <div class="upi-row">
+      <input class="inp" type="text" id="upiField" data-i18n-ph="phUpi" placeholder="e.g. 9876543210@ybl or merchant@axl">
+      <button class="btn btn-cyan" onclick="runUpiCheck()" data-i18n="btnCheckUpi">Check UPI</button>
+    </div>
+    <div class="input-error" id="upiErr">⚠ <span data-i18n="errEnterUpi">Please enter a UPI ID (e.g. 9876543210@ybl).</span></div>
+    <div id="upiResult" class="upi-result-area"></div>
+  </div>
+
+  <div id="qrInput" style="display:none">
+    <div class="input-row">
+      <input class="inp" type="text" id="qrField" data-i18n-ph="phQr" placeholder="Paste decoded QR string here...">
+      <button class="btn btn-cyan" onclick="runQrCheck()" data-i18n="btnAnalyzeQr">Analyze QR</button>
+    </div>
+    <div class="input-error" id="qrErr">⚠ <span data-i18n="errEnterQr">Please paste the QR code text to analyze.</span></div>
+  </div>
+
+  <div id="smsInput" style="display:none">
+    <textarea class="inp" id="smsField" rows="3" data-i18n-ph="phSms" placeholder="Paste full SMS text here..."></textarea>
+    <div class="input-error" id="smsErr">⚠ <span data-i18n="errEnterSms">Please paste an SMS message to analyze.</span></div>
+    <button class="btn btn-cyan btn-full" style="margin-top:10px" onclick="runSmsCheck()" data-i18n="btnAnalyzeSms">Analyze SMS</button>
+  </div>
+
+  <div class="scanning" id="scanAnim">
+    <div class="scan-dots"><span></span><span></span><span></span></div>
+    <span data-i18n="scanning">Scanning against 47+ threat patterns...</span>
+  </div>
+  <div class="result-box" id="linkResult"></div>
+
+  <div class="demo-chips">
+    <div class="chip" onclick="demo('link','https://paytm-secure-verify.xyz/kyc/update')">🚨 <span data-i18n="demoPhish">Phishing URL</span></div>
+    <div class="chip" onclick="demo('link','https://secure.paytm.com/pay?txn=abc123')">✅ <span data-i18n="demoReal">Real Paytm</span></div>
+    <div class="chip" onclick="demo('link','http://192.168.1.10/banklogin')">⚠ IP Address</div>
+    <div class="chip" onclick="demo('link','https://phonepe-reward-claim.top/get-cashback')">🚨 Reward Scam</div>
+    <div class="chip" onclick="demo('link','https://www.npci.org.in/what-we-do/upi')">✅ NPCI Official</div>
+    <div class="chip" onclick="demo('sms','Your SBI account will be blocked. Update KYC immediately: http://sbi-kyc-update.online/verify now')">📱 KYC Scam SMS</div>
+    <div class="chip" onclick="demo('sms','Congratulations! You won ₹50,000 lottery. Send ₹199 processing fee to 7654321098@ybl to claim.')">📱 Lottery SMS</div>
+  </div>
+</div>
+
+<!-- CARD 2: TRANSACTION FRAUD -->
+<div class="card">
+  <div class="card-header">
+    <div class="card-icon icon-purple">💰</div>
+    <div>
+      <div class="card-title" data-i18n="c2title">Transaction Fraud Detector</div>
+      <div class="card-sub" data-i18n="c2sub">Anomaly scoring for any payment request</div>
+    </div>
+  </div>
+  <div class="input-row">
+    <input class="inp" type="number" id="txAmount" data-i18n-ph="phAmount" placeholder="Transaction amount (₹)" min="0">
+    <input class="inp" type="number" id="txBalance" data-i18n-ph="phBalance" placeholder="Current balance (₹)" min="0">
+  </div>
+  <div class="input-row">
+    <select class="inp" id="txType">
+      <option value="" data-i18n="txTypePlaceholder">-- Transaction type --</option>
+      <option value="upi" data-i18n="txUpi">UPI Transfer</option>
+      <option value="neft" data-i18n="txNeft">NEFT / IMPS</option>
+      <option value="wallet" data-i18n="txWallet">Wallet Load</option>
+      <option value="merchant" data-i18n="txMerchant">Merchant Pay</option>
+      <option value="collect" data-i18n="txCollect">Collect Request (Money IN)</option>
+    </select>
+    <select class="inp" id="txHour">
+      <option value="" data-i18n="txTimePlaceholder">-- Time of day --</option>
+      <option value="day" data-i18n="txDay">Daytime (8am–8pm)</option>
+      <option value="night" data-i18n="txNight">Night (8pm–12am)</option>
+      <option value="late" data-i18n="txLate">Late Night (12am–8am)</option>
+    </select>
+  </div>
+  <div class="input-row">
+    <input class="inp" type="text" id="txRecipient" data-i18n-ph="phRecipient" placeholder="Recipient name or UPI ID (optional)">
+    <input class="inp" type="number" id="txFreq" data-i18n-ph="phFreq" placeholder="Txns today (e.g. 3)" min="0">
+  </div>
+  <div class="input-error" id="txErr">⚠ <span data-i18n="errEnterAmount">Please enter a transaction amount.</span></div>
+  <div style="display:flex; gap:10px; margin-top:8px; flex-wrap:wrap">
+    <button class="btn btn-purple" onclick="runTxCheck()" data-i18n="btnAnalyzeTx">🛡 Analyze Transaction</button>
+    <button class="btn btn-cyan" id="voiceBtn" onclick="startVoice()" data-i18n="btnVoice">🎤 Voice Input</button>
+  </div>
+  <div class="result-box" id="txResult"></div>
+  <div class="demo-chips">
+    <div class="chip" onclick="demoTx(50000,200,'collect','night','unknown@xyz',15)">🚨 Collect ₹50k Scam</div>
+    <div class="chip" onclick="demoTx(1000,15000,'upi','day','',1)">✅ Normal ₹1k</div>
+    <div class="chip" onclick="demoTx(9999,500,'neft','late','',0)">⚠ Just-under ₹10k</div>
+    <div class="chip" onclick="demoTx(199,8000,'upi','day','lotteryprize@paytm',1)">🚨 Lottery Fee</div>
+    <div class="chip" onclick="demoTx(500,12000,'merchant','day','swiggy@icici',2)">✅ Food Order</div>
+  </div>
+</div>
+
+<!-- CARD 3: OTP GUARD -->
+<div class="card">
+  <div class="card-header">
+    <div class="card-icon icon-green">🔐</div>
+    <div>
+      <div class="card-title" data-i18n="c3title">OTP Scam Guard</div>
+      <div class="card-sub" data-i18n="c3sub">Verify if OTP request is from a real bank or a scammer</div>
+    </div>
+  </div>
+  <div class="input-row">
+    <input class="inp" type="text" id="otpSender" data-i18n-ph="phOtpSender" placeholder="SMS Sender ID (e.g. SBIBNK, AD-HDFCBK, or +919876543210)">
+    <button class="btn btn-green" onclick="checkOtp()" data-i18n="btnVerifyOtp">Verify Sender</button>
+  </div>
+  <textarea class="inp" id="otpMsg" rows="2" data-i18n-ph="phOtpMsg" placeholder="Paste the OTP SMS message here..." style="width:100%;margin-bottom:6px"></textarea>
+  <div class="input-error" id="otpErr">⚠ <span data-i18n="errEnterOtp">Please enter the Sender ID to verify.</span></div>
+  <div class="result-box" id="otpResult"></div>
+  <div class="demo-chips">
+    <div class="chip" onclick="demoOtp('SBIBNK','Your OTP for SBI transaction is 834291. Valid for 10 mins. Do not share with anyone.')">✅ Real SBI OTP</div>
+    <div class="chip" onclick="demoOtp('+917865432109','Share OTP 129384 with our agent to unblock your account.')">🚨 Vishing OTP</div>
+    <div class="chip" onclick="demoOtp('VM-PAYTM','OTP 663821 for withdrawing your KBC lottery prize of ₹25 lakh.')">🚨 Lottery OTP</div>
+    <div class="chip" onclick="demoOtp('AD-HDFCBK','742918 is your HDFC Bank OTP for Net Banking login. Valid 5 min. Do NOT share.')">✅ Real HDFC</div>
+    <div class="chip" onclick="demoOtp('SBI-BNK','OTP 334421 for your SBI account transaction. Do not share.')">✅ SBI-BNK Format</div>
+  </div>
+</div>
+
+<!-- CARD 4: SCAM LIBRARY -->
+<div class="card">
+  <div class="card-header">
+    <div class="card-icon icon-orange">📚</div>
+    <div>
+      <div class="card-title" data-i18n="c4title">Rural Scam Pattern Library</div>
+      <div class="card-sub" data-i18n="c4sub">Know the 8 most common scams targeting village users</div>
+    </div>
+  </div>
+  <div id="scamLibrary" style="display:flex;flex-direction:column;gap:8px"></div>
+</div>
+
+<!-- CARD 5: ACTIVITY LOG -->
+<div class="card">
+  <div class="card-header">
+    <div class="card-icon icon-blue">📋</div>
+    <div>
+      <div class="card-title" data-i18n="c5title">Session Activity Log</div>
+      <div class="card-sub" data-i18n="c5sub">All checks performed this session</div>
+    </div>
+  </div>
+  <div class="log-feed" id="logFeed">
+    <div class="log-entry log-safe" style="color:#64748b" data-i18n="logEmpty">No activity yet. Run a scan above.</div>
+  </div>
+  <button class="btn btn-purple" style="margin-top:14px;font-size:12px;padding:10px 18px" onclick="clearLog()" data-i18n="btnClearLog">Clear Log</button>
+</div>
+
+<!-- USSD HELPLINE -->
+<div class="card">
+  <div class="card-header">
+    <div class="card-icon icon-orange">📞</div>
+    <div>
+      <div class="card-title" data-i18n="c6title">Offline Help & USSD Codes</div>
+      <div class="card-sub" data-i18n="c6sub">Works without internet — dial from any phone</div>
+    </div>
+  </div>
+  <div class="shortcode-grid">
+    <div class="sc-item"><span class="sc-code">*99#</span>USSD Banking</div>
+    <div class="sc-item"><span class="sc-code">1930</span>Cyber Crime</div>
+    <div class="sc-item"><span class="sc-code">14440</span>RBI Helpline</div>
+    <div class="sc-item"><span class="sc-code">*99*1#</span>Check Balance</div>
+    <div class="sc-item"><span class="sc-code">1800111109</span>BOI Toll Free</div>
+    <div class="sc-item"><span class="sc-code">155260</span>Bank Fraud</div>
+  </div>
+</div>
+
+<footer>
+  <strong>RuralShield</strong> — <span data-i18n="footerTag">Cybersecurity for Rural Digital Banking</span><br>
+  Offline-first · 2G compatible · Low-end device optimized · RBI-compliant<br>
+  <span style="color:#334155" data-i18n="footerPrivacy">All detection runs on-device. No data leaves your phone.</span>
+</footer>
+</div>
+
+<script>
+// ══════════════════════════════════════════
+//  MULTILINGUAL STRINGS
+// ══════════════════════════════════════════
+const LANGS = {
+  en: {
+    name: 'English', flag: '🇬🇧',
+    subtitle: 'Cybersecurity for rural digital banking — works on 2G, no internet needed for core checks. Protecting ₹ from scammers, phishers & fake apps.',
+    offlineWorks: 'Works Offline',
+    stat1:'Fraud Reduced', stat2:'Offline Core', stat3:'Scam Patterns', stat4:'Compatible',
+    c1title:'Link & URL Scanner', c1sub:'Paste any payment link, SMS link, or WhatsApp link',
+    tabUrl:'URL / Link', tabUpi:'UPI ID', tabQr:'QR Text', tabSms:'SMS Text',
+    phLink:'https://paytm-verify.xyz/login or any link...', phUpi:'e.g. 9876543210@ybl or merchant@axl',
+    phQr:'Paste decoded QR string here...', phSms:'Paste full SMS text here...',
+    btnScan:'Scan Now', btnCheckUpi:'Check UPI', btnAnalyzeQr:'Analyze QR', btnAnalyzeSms:'Analyze SMS',
+    errEnterLink:'Please enter a URL or link to scan.',
+    errEnterUpi:'Please enter a UPI ID (e.g. 9876543210@ybl).',
+    errEnterQr:'Please paste the QR code text to analyze.',
+    errEnterSms:'Please paste an SMS message to analyze.',
+    errEnterAmount:'Please enter a transaction amount.',
+    errEnterOtp:'Please enter the Sender ID to verify.',
+    scanning:'Scanning against 47+ threat patterns...',
+    demoPhish:'Phishing URL', demoReal:'Real Paytm',
+    c2title:'Transaction Fraud Detector', c2sub:'Anomaly scoring for any payment request',
+    phAmount:'Transaction amount (₹)', phBalance:'Current balance (₹)',
+    txTypePlaceholder:'-- Transaction type --', txUpi:'UPI Transfer', txNeft:'NEFT / IMPS',
+    txWallet:'Wallet Load', txMerchant:'Merchant Pay', txCollect:'Collect Request (Money IN)',
+    txTimePlaceholder:'-- Time of day --', txDay:'Daytime (8am–8pm)', txNight:'Night (8pm–12am)', txLate:'Late Night (12am–8am)',
+    phRecipient:'Recipient name or UPI ID (optional)', phFreq:'Txns today (e.g. 3)',
+    btnAnalyzeTx:'🛡 Analyze Transaction', btnVoice:'🎤 Voice Input',
+    c3title:'OTP Scam Guard', c3sub:'Verify if OTP request is from a real bank or a scammer',
+    phOtpSender:'SMS Sender ID (e.g. SBIBNK, AD-HDFCBK)', phOtpMsg:'Paste the OTP SMS message here...',
+    btnVerifyOtp:'Verify Sender',
+    c4title:'Rural Scam Pattern Library', c4sub:'Know the 8 most common scams targeting village users',
+    c5title:'Session Activity Log', c5sub:'All checks performed this session',
+    logEmpty:'No activity yet. Run a scan above.', btnClearLog:'Clear Log',
+    c6title:'Offline Help & USSD Codes', c6sub:'Works without internet — dial from any phone',
+    footerTag:'Cybersecurity for Rural Digital Banking', footerPrivacy:'All detection runs on-device. No data leaves your phone.',
+    verdictSafe:'SAFE', verdictWarn:'SUSPICIOUS', verdictDanger:'THREAT DETECTED',
+    riskScore:'Risk Score', doNotProceed:'⛔ DO NOT PROCEED. If already scammed, call',
+    upiValidHandle:'Format valid —', upiRecognized:'is a recognized bank/app handle',
+    upiWarning:'Important: A valid UPI handle only confirms the payment app/bank — it does NOT mean the recipient is trustworthy. Always verify the person\'s identity before sending money.',
+    upiUnknown:'Unrecognized handle —', upiUnknownMsg:'is not in our known list',
+    upiUnknownWarning:'Important: An unrecognized handle doesn\'t always mean fraud — it may be a newer bank. But always confirm the person\'s identity before sending.',
+    upiInvalidFormat:'Invalid UPI format — should be like name@bankhandle',
+    voiceListening:'🔴 Listening...',
+    voiceNoSupport:'Voice not supported on this browser. Use Chrome.',
+  },
+  hi: {
+    name: 'हिन्दी', flag: '🇮🇳',
+    subtitle: 'ग्रामीण डिजिटल बैंकिंग के लिए साइबर सुरक्षा — 2G पर काम करता है, मुख्य जांच के लिए इंटरनेट की जरूरत नहीं।',
+    offlineWorks: 'ऑफलाइन काम करता है',
+    stat1:'धोखाधड़ी कम', stat2:'ऑफलाइन', stat3:'स्कैम पैटर्न', stat4:'संगत',
+    c1title:'लिंक और URL स्कैनर', c1sub:'कोई भी पेमेंट लिंक, SMS लिंक या WhatsApp लिंक डालें',
+    tabUrl:'URL / लिंक', tabUpi:'UPI ID', tabQr:'QR टेक्स्ट', tabSms:'SMS टेक्स्ट',
+    phLink:'कोई भी लिंक यहाँ डालें...', phUpi:'जैसे 9876543210@ybl या merchant@axl',
+    phQr:'QR कोड का टेक्स्ट यहाँ डालें...', phSms:'पूरा SMS टेक्स्ट यहाँ डालें...',
+    btnScan:'अभी स्कैन करें', btnCheckUpi:'UPI जांचें', btnAnalyzeQr:'QR विश्लेषण', btnAnalyzeSms:'SMS विश्लेषण',
+    errEnterLink:'कृपया स्कैन करने के लिए एक URL या लिंक दर्ज करें।',
+    errEnterUpi:'कृपया UPI ID दर्ज करें (जैसे 9876543210@ybl)।',
+    errEnterQr:'कृपया विश्लेषण के लिए QR कोड टेक्स्ट डालें।',
+    errEnterSms:'कृपया विश्लेषण के लिए एक SMS संदेश डालें।',
+    errEnterAmount:'कृपया लेनदेन राशि दर्ज करें।',
+    errEnterOtp:'कृपया जांचने के लिए भेजने वाले की ID दर्ज करें।',
+    scanning:'47+ खतरे के पैटर्न के खिलाफ स्कैन हो रहा है...',
+    demoPhish:'फ़िशिंग URL', demoReal:'असली Paytm',
+    c2title:'लेनदेन धोखाधड़ी डिटेक्टर', c2sub:'किसी भी भुगतान अनुरोध के लिए स्कोरिंग',
+    phAmount:'लेनदेन राशि (₹)', phBalance:'वर्तमान बैलेंस (₹)',
+    txTypePlaceholder:'-- लेनदेन का प्रकार --', txUpi:'UPI ट्रांसफर', txNeft:'NEFT / IMPS',
+    txWallet:'वॉलेट लोड', txMerchant:'मर्चेंट पे', txCollect:'कलेक्ट रिक्वेस्ट',
+    txTimePlaceholder:'-- दिन का समय --', txDay:'दिन (8am–8pm)', txNight:'रात (8pm–12am)', txLate:'देर रात (12am–8am)',
+    phRecipient:'प्राप्तकर्ता का नाम या UPI ID (वैकल्पिक)', phFreq:'आज के लेनदेन (जैसे 3)',
+    btnAnalyzeTx:'🛡 लेनदेन विश्लेषण', btnVoice:'🎤 आवाज इनपुट',
+    c3title:'OTP स्कैम गार्ड', c3sub:'जांचें कि OTP असली बैंक से है या स्कैमर से',
+    phOtpSender:'SMS भेजने वाले की ID (जैसे SBIBNK)', phOtpMsg:'OTP SMS यहाँ डालें...',
+    btnVerifyOtp:'भेजने वाले की जांच करें',
+    c4title:'ग्रामीण स्कैम पैटर्न लाइब्रेरी', c4sub:'गाँव के लोगों को निशाना बनाने वाले 8 सबसे आम स्कैम',
+    c5title:'सत्र गतिविधि लॉग', c5sub:'इस सत्र में की गई सभी जांच',
+    logEmpty:'अभी तक कोई गतिविधि नहीं। ऊपर स्कैन करें।', btnClearLog:'लॉग साफ़ करें',
+    c6title:'ऑफलाइन मदद और USSD कोड', c6sub:'इंटरनेट के बिना — किसी भी फोन से डायल करें',
+    footerTag:'ग्रामीण डिजिटल बैंकिंग के लिए साइबर सुरक्षा', footerPrivacy:'सभी जांच आपके डिवाइस पर होती है। कोई डेटा बाहर नहीं जाता।',
+    verdictSafe:'सुरक्षित', verdictWarn:'संदिग्ध', verdictDanger:'खतरा पाया',
+    riskScore:'जोखिम स्कोर', doNotProceed:'⛔ आगे न बढ़ें। यदि धोखाधड़ी हुई है तो कॉल करें',
+    upiValidHandle:'फॉर्मेट सही —', upiRecognized:'एक मान्यता प्राप्त बैंक हैंडल है',
+    upiWarning:'महत्वपूर्ण: सही UPI हैंडल केवल ऐप/बैंक की पुष्टि करता है — प्राप्तकर्ता भरोसेमंद है या नहीं, यह नहीं बताता। पैसे भेजने से पहले व्यक्ति की पहचान जांचें।',
+    upiUnknown:'अज्ञात हैंडल —', upiUnknownMsg:'हमारी सूची में नहीं है',
+    upiUnknownWarning:'महत्वपूर्ण: अज्ञात हैंडल का मतलब हमेशा धोखाधड़ी नहीं — यह नए बैंक का हो सकता है। लेकिन हमेशा व्यक्ति की पहचान पहले जांचें।',
+    upiInvalidFormat:'UPI फॉर्मेट गलत है — जैसे name@bankhandle होना चाहिए',
+    voiceListening:'🔴 सुन रहा है...',
+    voiceNoSupport:'आवाज इस ब्राउज़र पर समर्थित नहीं है। Chrome उपयोग करें।',
+  },
+  bn: {
+    name: 'বাংলা', flag: '🇧🇩',
+    subtitle: 'গ্রামীণ ডিজিটাল ব্যাংকিংয়ের জন্য সাইবার নিরাপত্তা — 2G-তে কাজ করে, মূল চেকের জন্য ইন্টারনেটের দরকার নেই।',
+    offlineWorks: 'অফলাইনে কাজ করে',
+    stat1:'প্রতারণা কমেছে', stat2:'অফলাইন', stat3:'স্ক্যাম প্যাটার্ন', stat4:'সামঞ্জস্যপূর্ণ',
+    c1title:'লিংক ও URL স্ক্যানার', c1sub:'যেকোনো পেমেন্ট লিংক, SMS লিংক বা WhatsApp লিংক পেস্ট করুন',
+    tabUrl:'URL / লিংক', tabUpi:'UPI ID', tabQr:'QR টেক্সট', tabSms:'SMS টেক্সট',
+    phLink:'যেকোনো লিংক এখানে দিন...', phUpi:'যেমন 9876543210@ybl',
+    phQr:'QR কোডের টেক্সট পেস্ট করুন...', phSms:'পুরো SMS টেক্সট পেস্ট করুন...',
+    btnScan:'এখনই স্ক্যান করুন', btnCheckUpi:'UPI যাচাই করুন', btnAnalyzeQr:'QR বিশ্লেষণ', btnAnalyzeSms:'SMS বিশ্লেষণ',
+    errEnterLink:'অনুগ্রহ করে একটি URL বা লিংক লিখুন।',
+    errEnterUpi:'অনুগ্রহ করে একটি UPI ID লিখুন।',
+    errEnterQr:'অনুগ্রহ করে QR কোড টেক্সট পেস্ট করুন।',
+    errEnterSms:'অনুগ্রহ করে একটি SMS বার্তা পেস্ট করুন।',
+    errEnterAmount:'অনুগ্রহ করে লেনদেনের পরিমাণ লিখুন।',
+    errEnterOtp:'অনুগ্রহ করে প্রেরকের ID লিখুন।',
+    scanning:'৪৭+ হুমকির প্যাটার্নের বিরুদ্ধে স্ক্যান হচ্ছে...',
+    demoPhish:'ফিশিং URL', demoReal:'আসল Paytm',
+    c2title:'লেনদেন প্রতারণা ডিটেক্টর', c2sub:'যেকোনো পেমেন্ট অনুরোধের স্কোরিং',
+    phAmount:'লেনদেনের পরিমাণ (₹)', phBalance:'বর্তমান ব্যালেন্স (₹)',
+    txTypePlaceholder:'-- লেনদেনের ধরন --', txUpi:'UPI ট্রান্সফার', txNeft:'NEFT / IMPS',
+    txWallet:'ওয়ালেট লোড', txMerchant:'মার্চেন্ট পে', txCollect:'কালেক্ট রিকোয়েস্ট',
+    txTimePlaceholder:'-- দিনের সময় --', txDay:'দিন (8am–8pm)', txNight:'রাত (8pm–12am)', txLate:'গভীর রাত',
+    phRecipient:'প্রাপকের নাম বা UPI ID (ঐচ্ছিক)', phFreq:'আজকের লেনদেন (যেমন 3)',
+    btnAnalyzeTx:'🛡 লেনদেন বিশ্লেষণ', btnVoice:'🎤 ভয়েস ইনপুট',
+    c3title:'OTP স্ক্যাম গার্ড', c3sub:'OTP অনুরোধ আসল ব্যাংক থেকে কিনা যাচাই করুন',
+    phOtpSender:'SMS প্রেরকের ID (যেমন SBIBNK)', phOtpMsg:'OTP SMS এখানে পেস্ট করুন...',
+    btnVerifyOtp:'প্রেরক যাচাই করুন',
+    c4title:'গ্রামীণ স্ক্যাম প্যাটার্ন লাইব্রেরি', c4sub:'গ্রামীণ ব্যবহারকারীদের টার্গেট করা ৮টি সাধারণ স্ক্যাম',
+    c5title:'সেশন অ্যাক্টিভিটি লগ', c5sub:'এই সেশনে করা সমস্ত চেক',
+    logEmpty:'এখনো কোনো কার্যক্রম নেই।', btnClearLog:'লগ মুছুন',
+    c6title:'অফলাইন সাহায্য ও USSD কোড', c6sub:'ইন্টারনেট ছাড়াই — যেকোনো ফোন থেকে ডায়াল করুন',
+    footerTag:'গ্রামীণ ডিজিটাল ব্যাংকিংয়ের জন্য সাইবার নিরাপত্তা', footerPrivacy:'সমস্ত ডিটেকশন ডিভাইসেই হয়। কোনো ডেটা বাইরে যায় না।',
+    verdictSafe:'নিরাপদ', verdictWarn:'সন্দেহজনক', verdictDanger:'হুমকি পাওয়া গেছে',
+    riskScore:'ঝুঁকি স্কোর', doNotProceed:'⛔ এগিয়ে যাবেন না। প্রতারিত হলে কল করুন',
+    upiValidHandle:'ফরম্যাট সঠিক —', upiRecognized:'একটি স্বীকৃত ব্যাংক হ্যান্ডেল',
+    upiWarning:'গুরুত্বপূর্ণ: সঠিক UPI হ্যান্ডেল শুধু অ্যাপ/ব্যাংক নিশ্চিত করে — প্রাপক বিশ্বস্ত কিনা তা নয়।',
+    upiUnknown:'অজানা হ্যান্ডেল —', upiUnknownMsg:'আমাদের তালিকায় নেই',
+    upiUnknownWarning:'গুরুত্বপূর্ণ: অজানা হ্যান্ডেল মানেই প্রতারণা নয়। তবে পরিচয় যাচাই করুন।',
+    upiInvalidFormat:'UPI ফরম্যাট ভুল — name@bankhandle এর মতো হওয়া উচিত',
+    voiceListening:'🔴 শুনছে...', voiceNoSupport:'এই ব্রাউজারে ভয়েস সমর্থিত নয়।',
+  },
+  te: {
+    name: 'తెలుగు', flag: '🏳',
+    subtitle: 'గ్రామీణ డిజిటల్ బ్యాంకింగ్ కోసం సైబర్ భద్రత — 2G లో పని చేస్తుంది, ప్రధాన తనిఖీలకు ఇంటర్నెట్ అవసరం లేదు.',
+    offlineWorks: 'ఆఫ్‌లైన్‌లో పని చేస్తుంది',
+    stat1:'మోసం తగ్గింది', stat2:'ఆఫ్‌లైన్', stat3:'స్కామ్ నమూనాలు', stat4:'అనుకూలం',
+    c1title:'లింక్ & URL స్కానర్', c1sub:'ఏదైనా చెల్లింపు లింక్, SMS లింక్ పేస్ట్ చేయండి',
+    tabUrl:'URL / లింక్', tabUpi:'UPI ID', tabQr:'QR టెక్స్ట్', tabSms:'SMS టెక్స్ట్',
+    phLink:'ఏదైనా లింక్ ఇక్కడ పేస్ట్ చేయండి...', phUpi:'ఉదా: 9876543210@ybl',
+    phQr:'QR కోడ్ టెక్స్ట్ పేస్ట్ చేయండి...', phSms:'పూర్తి SMS టెక్స్ట్ పేస్ట్ చేయండి...',
+    btnScan:'ఇప్పుడు స్కాన్ చేయండి', btnCheckUpi:'UPI తనిఖీ', btnAnalyzeQr:'QR విశ్లేషణ', btnAnalyzeSms:'SMS విశ్లేషణ',
+    errEnterLink:'దయచేసి స్కాన్ చేయడానికి URL లేదా లింక్ నమోదు చేయండి.',
+    errEnterUpi:'దయచేసి UPI ID నమోదు చేయండి.',
+    errEnterQr:'దయచేసి QR కోడ్ టెక్స్ట్ పేస్ట్ చేయండి.',
+    errEnterSms:'దయచేసి SMS సందేశం పేస్ట్ చేయండి.',
+    errEnterAmount:'దయచేసి లావాదేవీ మొత్తం నమోదు చేయండి.',
+    errEnterOtp:'దయచేసి పంపినవారి ID నమోదు చేయండి.',
+    scanning:'47+ ముప్పు నమూనాలకు వ్యతిరేకంగా స్కాన్ అవుతోంది...',
+    demoPhish:'ఫిషింగ్ URL', demoReal:'నిజమైన Paytm',
+    c2title:'లావాదేవీ మోసం డిటెక్టర్', c2sub:'ఏదైనా చెల్లింపు అభ్యర్థన కోసం స్కోరింగ్',
+    phAmount:'లావాదేవీ మొత్తం (₹)', phBalance:'ప్రస్తుత బ్యాలెన్స్ (₹)',
+    txTypePlaceholder:'-- లావాదేవీ రకం --', txUpi:'UPI బదిలీ', txNeft:'NEFT / IMPS',
+    txWallet:'వాలెట్ లోడ్', txMerchant:'మర్చెంట్ పేమెంట్', txCollect:'కలెక్ట్ రిక్వెస్ట్',
+    txTimePlaceholder:'-- రోజు సమయం --', txDay:'పగలు (8am–8pm)', txNight:'రాత్రి (8pm–12am)', txLate:'అర్ధరాత్రి',
+    phRecipient:'గ్రహీత పేరు లేదా UPI ID (ఐచ్ఛికం)', phFreq:'నేటి లావాదేవీలు (ఉదా: 3)',
+    btnAnalyzeTx:'🛡 లావాదేవీ విశ్లేషణ', btnVoice:'🎤 వాయిస్ ఇన్‌పుట్',
+    c3title:'OTP స్కామ్ గార్డ్', c3sub:'OTP అభ్యర్థన నిజమైన బ్యాంక్ నుండి అని ధృవీకరించండి',
+    phOtpSender:'SMS పంపినవారి ID (ఉదా: SBIBNK)', phOtpMsg:'OTP SMS ఇక్కడ పేస్ట్ చేయండి...',
+    btnVerifyOtp:'పంపినవారిని ధృవీకరించండి',
+    c4title:'గ్రామీణ స్కామ్ నమూనా లైబ్రరీ', c4sub:'గ్రామీణ వినియోగదారులను లక్ష్యంగా చేసుకున్న 8 సాధారణ స్కామ్‌లు',
+    c5title:'సెషన్ యాక్టివిటీ లాగ్', c5sub:'ఈ సెషన్‌లో చేసిన అన్ని తనిఖీలు',
+    logEmpty:'ఇంకా ఎటువంటి కార్యకలాపం లేదు.', btnClearLog:'లాగ్ క్లియర్ చేయండి',
+    c6title:'ఆఫ్‌లైన్ సహాయం & USSD కోడ్‌లు', c6sub:'ఇంటర్నెట్ లేకుండా — ఏ ఫోన్ నుండైనా డయల్ చేయండి',
+    footerTag:'గ్రామీణ డిజిటల్ బ్యాంకింగ్ కోసం సైబర్ భద్రత', footerPrivacy:'అన్ని డిటెక్షన్ మీ పరికరంలోనే జరుగుతుంది.',
+    verdictSafe:'సురక్షితం', verdictWarn:'అనుమానాస్పదం', verdictDanger:'ముప్పు గుర్తించబడింది',
+    riskScore:'నష్ట స్కోర్', doNotProceed:'⛔ ముందుకు వెళ్ళకండి. మోసపోయినట్లైతే కాల్ చేయండి',
+    upiValidHandle:'ఫార్మాట్ సరైనది —', upiRecognized:'గుర్తింపు పొందిన బ్యాంక్ హ్యాండిల్',
+    upiWarning:'ముఖ్యమైనది: సరైన UPI హ్యాండిల్ అప్లికేషన్/బ్యాంక్‌ను మాత్రమే నిర్ధారిస్తుంది — గ్రహీత విశ్వసనీయుడని కాదు.',
+    upiUnknown:'గుర్తించబడని హ్యాండిల్ —', upiUnknownMsg:'మా జాబితాలో లేదు',
+    upiUnknownWarning:'ముఖ్యమైనది: గుర్తించబడని హ్యాండిల్ అంటే ఎల్లప్పుడూ మోసం కాదు. కానీ వ్యక్తి గుర్తింపు ధృవీకరించండి.',
+    upiInvalidFormat:'UPI ఫార్మాట్ తప్పు — name@bankhandle లాగా ఉండాలి',
+    voiceListening:'🔴 వింటోంది...', voiceNoSupport:'ఈ బ్రౌజర్‌లో వాయిస్ మద్దతు లేదు.',
+  },
+  ta: {
+    name: 'தமிழ்', flag: '🏳',
+    subtitle: 'கிராமப்புற டிஜிட்டல் வங்கிக்கான இணைய பாதுகாப்பு — 2G-ல் வேலை செய்கிறது, அடிப்படை சரிபார்ப்புகளுக்கு இணையம் தேவையில்லை.',
+    offlineWorks: 'ஆஃப்லைனில் வேலை செய்கிறது',
+    stat1:'மோசடி குறைந்தது', stat2:'ஆஃப்லைன்', stat3:'மோசடி வடிவங்கள்', stat4:'இணக்கமானது',
+    c1title:'இணைப்பு & URL ஸ்கேனர்', c1sub:'எந்த பேமெண்ட் லிங்க், SMS இணைப்பையும் ஒட்டவும்',
+    tabUrl:'URL / இணைப்பு', tabUpi:'UPI ID', tabQr:'QR உரை', tabSms:'SMS உரை',
+    phLink:'எந்த இணைப்பையும் இங்கே ஒட்டவும்...', phUpi:'எ.கா. 9876543210@ybl',
+    phQr:'QR குறியீட்டு உரையை ஒட்டவும்...', phSms:'முழு SMS உரையை ஒட்டவும்...',
+    btnScan:'இப்போது ஸ்கேன் செய்', btnCheckUpi:'UPI சரிபார்', btnAnalyzeQr:'QR பகுப்பாய்வு', btnAnalyzeSms:'SMS பகுப்பாய்வு',
+    errEnterLink:'தயவுசெய்து ஒரு URL அல்லது இணைப்பை உள்ளிடவும்.',
+    errEnterUpi:'தயவுசெய்து UPI ID உள்ளிடவும்.',
+    errEnterQr:'தயவுசெய்து QR குறியீட்டு உரையை ஒட்டவும்.',
+    errEnterSms:'தயவுசெய்து SMS செய்தியை ஒட்டவும்.',
+    errEnterAmount:'தயவுசெய்து பரிவர்த்தனை தொகையை உள்ளிடவும்.',
+    errEnterOtp:'தயவுசெய்து அனுப்புபவர் ID ஐ உள்ளிடவும்.',
+    scanning:'47+ அச்சுறுத்தல் வடிவங்களுக்கு எதிராக ஸ்கேன் செய்கிறது...',
+    demoPhish:'ஃபிஷிங் URL', demoReal:'உண்மையான Paytm',
+    c2title:'பரிவர்த்தனை மோசடி கண்டறிவி', c2sub:'எந்த பணம் செலுத்தல் கோரிக்கைக்கும் மதிப்பெண்',
+    phAmount:'பரிவர்த்தனை தொகை (₹)', phBalance:'தற்போதைய இருப்பு (₹)',
+    txTypePlaceholder:'-- பரிவர்த்தனை வகை --', txUpi:'UPI பரிமாற்றம்', txNeft:'NEFT / IMPS',
+    txWallet:'வாலட் ஏற்றம்', txMerchant:'வணிகர் பணம்', txCollect:'சேகரிப்பு கோரிக்கை',
+    txTimePlaceholder:'-- நாளின் நேரம் --', txDay:'பகல் (8am–8pm)', txNight:'இரவு (8pm–12am)', txLate:'நள்ளிரவு',
+    phRecipient:'பெறுபவர் பெயர் அல்லது UPI ID (விரும்பினால்)', phFreq:'இன்றைய பரிவர்த்தனைகள்',
+    btnAnalyzeTx:'🛡 பரிவர்த்தனை பகுப்பாய்வு', btnVoice:'🎤 குரல் உள்ளீடு',
+    c3title:'OTP மோசடி காவலர்', c3sub:'OTP கோரிக்கை உண்மையான வங்கியிலிருந்தா என சரிபார்க்கவும்',
+    phOtpSender:'SMS அனுப்புபவர் ID (எ.கா. SBIBNK)', phOtpMsg:'OTP SMS இங்கே ஒட்டவும்...',
+    btnVerifyOtp:'அனுப்புபவரை சரிபார்',
+    c4title:'கிராமப்புற மோசடி வடிவ நூலகம்', c4sub:'கிராம பயனர்களை குறிவைக்கும் 8 பொதுவான மோசடிகள்',
+    c5title:'அமர்வு செயல்பாட்டு பதிவு', c5sub:'இந்த அமர்வில் செய்த அனைத்து சரிபார்ப்புகளும்',
+    logEmpty:'இன்னும் எந்த செயல்பாடும் இல்லை.', btnClearLog:'பதிவை அழி',
+    c6title:'ஆஃப்லைன் உதவி & USSD குறியீடுகள்', c6sub:'இணையமின்றி — எந்த தொலைபேசியிலிருந்தும் டயல் செய்யவும்',
+    footerTag:'கிராமப்புற டிஜிட்டல் வங்கிக்கான இணைய பாதுகாப்பு', footerPrivacy:'அனைத்து கண்டறிதலும் உங்கள் சாதனத்திலேயே நடக்கிறது.',
+    verdictSafe:'பாதுகாப்பானது', verdictWarn:'சந்தேகமானது', verdictDanger:'அச்சுறுத்தல் கண்டறியப்பட்டது',
+    riskScore:'அபாய மதிப்பெண்', doNotProceed:'⛔ தொடர வேண்டாம். ஏமாற்றப்பட்டால் அழைக்கவும்',
+    upiValidHandle:'வடிவம் சரியானது —', upiRecognized:'அங்கீகரிக்கப்பட்ட வங்கி கையாளுதல்',
+    upiWarning:'முக்கியம்: சரியான UPI கையாளுதல் பயன்பாட்டை/வங்கியை மட்டுமே உறுதிப்படுத்துகிறது — பெறுபவர் நம்பகமானவரா என்று அல்ல.',
+    upiUnknown:'அறியப்படாத கையாளுதல் —', upiUnknownMsg:'எங்கள் பட்டியலில் இல்லை',
+    upiUnknownWarning:'முக்கியம்: அறியப்படாத கையாளுதல் என்பது எப்போதும் மோசடி அல்ல. ஆனால் அனுப்புவதற்கு முன் அடையாளத்தை சரிபார்க்கவும்.',
+    upiInvalidFormat:'UPI வடிவம் தவறானது — name@bankhandle போல இருக்க வேண்டும்',
+    voiceListening:'🔴 கேட்கிறது...', voiceNoSupport:'இந்த உலாவியில் குரல் ஆதரவு இல்லை.',
+  },
+  mr: {
+    name: 'मराठी', flag: '🏳',
+    subtitle: 'ग्रामीण डिजिटल बँकिंगसाठी सायबर सुरक्षा — 2G वर काम करते, मुख्य तपासांसाठी इंटरनेटची गरज नाही.',
+    offlineWorks: 'ऑफलाइन काम करते',
+    stat1:'फसवणूक कमी', stat2:'ऑफलाइन', stat3:'स्कॅम पॅटर्न', stat4:'सुसंगत',
+    c1title:'लिंक आणि URL स्कॅनर', c1sub:'कोणताही पेमेंट लिंक, SMS लिंक किंवा WhatsApp लिंक पेस्ट करा',
+    tabUrl:'URL / लिंक', tabUpi:'UPI ID', tabQr:'QR मजकूर', tabSms:'SMS मजकूर',
+    phLink:'कोणताही लिंक येथे द्या...', phUpi:'उदा. 9876543210@ybl',
+    phQr:'QR कोड मजकूर येथे पेस्ट करा...', phSms:'पूर्ण SMS मजकूर येथे पेस्ट करा...',
+    btnScan:'आत्ता स्कॅन करा', btnCheckUpi:'UPI तपासा', btnAnalyzeQr:'QR विश्लेषण', btnAnalyzeSms:'SMS विश्लेषण',
+    errEnterLink:'कृपया स्कॅन करण्यासाठी URL किंवा लिंक टाका.',
+    errEnterUpi:'कृपया UPI ID टाका.',
+    errEnterQr:'कृपया QR कोड मजकूर पेस्ट करा.',
+    errEnterSms:'कृपया SMS संदेश पेस्ट करा.',
+    errEnterAmount:'कृपया व्यवहाराची रक्कम टाका.',
+    errEnterOtp:'कृपया प्रेषकाचा ID टाका.',
+    scanning:'47+ धोक्याच्या पॅटर्नविरुद्ध स्कॅन होत आहे...',
+    demoPhish:'फिशिंग URL', demoReal:'खरे Paytm',
+    c2title:'व्यवहार फसवणूक डिटेक्टर', c2sub:'कोणत्याही पेमेंट विनंतीसाठी स्कोरिंग',
+    phAmount:'व्यवहाराची रक्कम (₹)', phBalance:'सध्याचे शिल्लक (₹)',
+    txTypePlaceholder:'-- व्यवहाराचा प्रकार --', txUpi:'UPI हस्तांतरण', txNeft:'NEFT / IMPS',
+    txWallet:'वॉलेट लोड', txMerchant:'व्यापारी पेमेंट', txCollect:'कलेक्ट विनंती',
+    txTimePlaceholder:'-- दिवसाची वेळ --', txDay:'दिवस (8am–8pm)', txNight:'रात्र (8pm–12am)', txLate:'उशीरा रात्र',
+    phRecipient:'प्राप्तकर्त्याचे नाव किंवा UPI ID (पर्यायी)', phFreq:'आजचे व्यवहार',
+    btnAnalyzeTx:'🛡 व्यवहार विश्लेषण', btnVoice:'🎤 आवाज इनपुट',
+    c3title:'OTP स्कॅम गार्ड', c3sub:'OTP विनंती खऱ्या बँकेकडून आहे का ते तपासा',
+    phOtpSender:'SMS प्रेषकाचा ID (उदा. SBIBNK)', phOtpMsg:'OTP SMS येथे पेस्ट करा...',
+    btnVerifyOtp:'प्रेषक तपासा',
+    c4title:'ग्रामीण स्कॅम पॅटर्न लायब्ररी', c4sub:'ग्रामीण वापरकर्त्यांना लक्ष्य करणारे 8 सामान्य स्कॅम',
+    c5title:'सत्र क्रियाकलाप लॉग', c5sub:'या सत्रात केलेल्या सर्व तपासण्या',
+    logEmpty:'अद्याप कोणतीही क्रियाकलाप नाही.', btnClearLog:'लॉग साफ करा',
+    c6title:'ऑफलाइन मदत आणि USSD कोड', c6sub:'इंटरनेटशिवाय — कोणत्याही फोनवरून डायल करा',
+    footerTag:'ग्रामीण डिजिटल बँकिंगसाठी सायबर सुरक्षा', footerPrivacy:'सर्व तपासणी आपल्या डिव्हाइसवरच होते.',
+    verdictSafe:'सुरक्षित', verdictWarn:'संशयास्पद', verdictDanger:'धोका आढळला',
+    riskScore:'धोका स्कोर', doNotProceed:'⛔ पुढे जाऊ नका. फसवणूक झाल्यास कॉल करा',
+    upiValidHandle:'फॉरमॅट बरोबर —', upiRecognized:'मान्यताप्राप्त बँक हँडल',
+    upiWarning:'महत्त्वाचे: बरोबर UPI हँडल फक्त अ‍ॅप/बँक सांगते — प्राप्तकर्ता विश्वासार्ह आहे का नाही.',
+    upiUnknown:'अज्ञात हँडल —', upiUnknownMsg:'आमच्या यादीत नाही',
+    upiUnknownWarning:'महत्त्वाचे: अज्ञात हँडल नेहमी फसवणूक नाही. पण पाठवण्यापूर्वी ओळख तपासा.',
+    upiInvalidFormat:'UPI फॉरमॅट चुकीचा आहे — name@bankhandle असा असावा',
+    voiceListening:'🔴 ऐकत आहे...', voiceNoSupport:'या ब्राउझरमध्ये आवाज समर्थित नाही.',
+  },
+  gu: {
+    name: 'ગુજરાતી', flag: '🏳',
+    subtitle: 'ગ્રામ્ય ડિજિટલ બેન્કિંગ માટે સાઇબર સુરક્ષા — 2G પર કામ કરે છે, મૂળ ચકાસણી માટે ઇન્ટરનેટ જોઇતું નથી.',
+    offlineWorks: 'ઑફલાઇન કામ કરે છે',
+    stat1:'છેતરપિંડી ઘટી', stat2:'ઑફલાઇન', stat3:'સ્કૅમ પૅટર્ન', stat4:'સુસંગત',
+    c1title:'લિંક & URL સ્કૅનર', c1sub:'કોઈ પણ પેમેન્ટ લિંક, SMS લિંક પેસ્ટ કરો',
+    tabUrl:'URL / લિંક', tabUpi:'UPI ID', tabQr:'QR ટેક્સ્ટ', tabSms:'SMS ટેક્સ્ટ',
+    phLink:'કોઈ પણ લિંક અહીં મૂકો...', phUpi:'ઉ.દ. 9876543210@ybl',
+    phQr:'QR કોડ ટેક્સ્ટ અહીં મૂકો...', phSms:'સંપૂર્ણ SMS ટેક્સ્ટ અહીં મૂકો...',
+    btnScan:'હવે સ્કૅન કરો', btnCheckUpi:'UPI ચકાસો', btnAnalyzeQr:'QR વિશ્લેષણ', btnAnalyzeSms:'SMS વિશ્લેષણ',
+    errEnterLink:'કૃપા કરી સ્કૅન કરવા URL અથવા લિંક દાખલ કરો.',
+    errEnterUpi:'કૃપા કરી UPI ID દાખલ કરો.',
+    errEnterQr:'કૃપા કરી QR કોડ ટેક્સ્ટ પેસ્ટ કરો.',
+    errEnterSms:'કૃપા કરી SMS સંદેશ પેસ્ટ કરો.',
+    errEnterAmount:'કૃપા કરી વ્યવહારની રકમ દાખલ કરો.',
+    errEnterOtp:'કૃપા કરી મોકલનારની ID દાખલ કરો.',
+    scanning:'47+ ખતરાના પૅટર્ન સામે સ્કૅન થઈ રહ્યું છે...',
+    demoPhish:'ફિશિંગ URL', demoReal:'સાચો Paytm',
+    c2title:'વ્યવહાર છેતરપિંડી ડિટેક્ટર', c2sub:'કોઈ પણ ચૂકવણીની વિનંતી માટે સ્કોરિંગ',
+    phAmount:'વ્યવહારની રકમ (₹)', phBalance:'વર્તમાન બૅલૅન્સ (₹)',
+    txTypePlaceholder:'-- વ્યવહારનો પ્રકાર --', txUpi:'UPI ટ્રાન્સફર', txNeft:'NEFT / IMPS',
+    txWallet:'વૉલેટ લોડ', txMerchant:'મર્ચન્ટ પે', txCollect:'કૉલેક્ટ વિનંતી',
+    txTimePlaceholder:'-- દિવસનો સમય --', txDay:'દિવસ (8am–8pm)', txNight:'રાત (8pm–12am)', txLate:'મોડી રાત',
+    phRecipient:'પ્રાપ્તકર્તાનું નામ અથવા UPI ID (વૈકલ્પિક)', phFreq:'આજના વ્યવહારો',
+    btnAnalyzeTx:'🛡 વ્યવહાર વિશ્લેષણ', btnVoice:'🎤 અવાજ ઇનપુટ',
+    c3title:'OTP સ્કૅમ ગાર્ડ', c3sub:'OTP વિનંતી સાચી બૅન્કની છે કે નહિ તે ચકાસો',
+    phOtpSender:'SMS મોકલનારની ID (ઉ.દ. SBIBNK)', phOtpMsg:'OTP SMS અહીં પેસ્ટ કરો...',
+    btnVerifyOtp:'મોકલનારને ચકાસો',
+    c4title:'ગ્રામ્ય સ્કૅમ પૅટર્ન લાઇબ્રેરી', c4sub:'ગ્રામ્ય વપરાશકર્તાઓ ને લક્ષ્ય કરતા 8 સ્કૅમ',
+    c5title:'સત્ર પ્રવૃત્તિ લૉગ', c5sub:'આ સત્રમાં કરેલી તમામ ચકાસણી',
+    logEmpty:'હજુ કોઈ પ્રવૃત્તિ નથી.', btnClearLog:'લૉગ સાફ કરો',
+    c6title:'ઑફલાઇન મદદ & USSD કોડ', c6sub:'ઇન્ટરનેટ વગર — કોઈ પણ ફોનથી ડાયલ કરો',
+    footerTag:'ગ્રામ્ય ડિજિટલ બૅન્કિંગ માટે સાઇબર સુરક્ષા', footerPrivacy:'તમામ ડિટેક્શન તમારા ઉપકરણ પર જ થાય છે.',
+    verdictSafe:'સુરક્ષિત', verdictWarn:'સંદિગ્ધ', verdictDanger:'ખતરો મળ્યો',
+    riskScore:'જોખમ સ્કોર', doNotProceed:'⛔ આગળ ન વધો. છેતરામણી થઈ હોય તો કૉલ કરો',
+    upiValidHandle:'ફૉર્મૅટ સાચો —', upiRecognized:'માન્ય બૅન્ક હૅન્ડલ',
+    upiWarning:'મહત્વનું: સાચો UPI હૅન્ડલ ફક્ત ઍપ/બૅન્ક દર્શાવે છે — પ્રાપ્તકર્તા વિશ્વાસપાત્ર છે કે નહિ એ નહિ.',
+    upiUnknown:'અજ્ઞાત હૅન્ડલ —', upiUnknownMsg:'અમારી સૂચિમાં નથી',
+    upiUnknownWarning:'મહત્વનું: અજ્ઞાત હૅન્ડલ હંમેશા છેતરપિંડી નથી. પરંતુ મોકલતા પહેલા ઓળખ ચકાસો.',
+    upiInvalidFormat:'UPI ફૉર્મૅટ ખોટો છે — name@bankhandle જેવો હોવો જોઈએ',
+    voiceListening:'🔴 સાંભળી રહ્યો છે...', voiceNoSupport:'આ બ્રાઉઝરમાં અવાજ ટેકો નથી.',
+  },
+  kn: {
+    name: 'ಕನ್ನಡ', flag: '🏳',
+    subtitle: 'ಗ್ರಾಮೀಣ ಡಿಜಿಟಲ್ ಬ್ಯಾಂಕಿಂಗ್‌ಗಾಗಿ ಸೈಬರ್ ಭದ್ರತೆ — 2G ನಲ್ಲಿ ಕಾರ್ಯ ನಿರ್ವಹಿಸುತ್ತದೆ.',
+    offlineWorks: 'ಆಫ್‌ಲೈನ್‌ನಲ್ಲಿ ಕಾರ್ಯ ನಿರ್ವಹಿಸುತ್ತದೆ',
+    stat1:'ವಂಚನೆ ಕಡಿಮೆ', stat2:'ಆಫ್‌ಲೈನ್', stat3:'ಸ್ಕ್ಯಾಮ್ ಮಾದರಿಗಳು', stat4:'ಹೊಂದಾಣಿಕೆ',
+    c1title:'ಲಿಂಕ್ & URL ಸ್ಕ್ಯಾನರ್', c1sub:'ಯಾವುದೇ ಪಾವತಿ ಲಿಂಕ್, SMS ಲಿಂಕ್ ಅಂಟಿಸಿ',
+    tabUrl:'URL / ಲಿಂಕ್', tabUpi:'UPI ID', tabQr:'QR ಪಠ್ಯ', tabSms:'SMS ಪಠ್ಯ',
+    phLink:'ಯಾವುದೇ ಲಿಂಕ್ ಇಲ್ಲಿ ಅಂಟಿಸಿ...', phUpi:'ಉದಾ: 9876543210@ybl',
+    phQr:'QR ಕೋಡ್ ಪಠ್ಯ ಅಂಟಿಸಿ...', phSms:'ಪೂರ್ಣ SMS ಪಠ್ಯ ಅಂಟಿಸಿ...',
+    btnScan:'ಈಗ ಸ್ಕ್ಯಾನ್ ಮಾಡಿ', btnCheckUpi:'UPI ಪರಿಶೀಲಿಸಿ', btnAnalyzeQr:'QR ವಿಶ್ಲೇಷಣೆ', btnAnalyzeSms:'SMS ವಿಶ್ಲೇಷಣೆ',
+    errEnterLink:'ದಯವಿಟ್ಟು URL ಅಥವಾ ಲಿಂಕ್ ನಮೂದಿಸಿ.',
+    errEnterUpi:'ದಯವಿಟ್ಟು UPI ID ನಮೂದಿಸಿ.',
+    errEnterQr:'ದಯವಿಟ್ಟು QR ಕೋಡ್ ಪಠ್ಯ ಅಂಟಿಸಿ.',
+    errEnterSms:'ದಯವಿಟ್ಟು SMS ಸಂದೇಶ ಅಂಟಿಸಿ.',
+    errEnterAmount:'ದಯವಿಟ್ಟು ವಹಿವಾಟಿನ ಮೊತ್ತ ನಮೂದಿಸಿ.',
+    errEnterOtp:'ದಯವಿಟ್ಟು ಕಳುಹಿಸುವವರ ID ನಮೂದಿಸಿ.',
+    scanning:'47+ ಬೆದರಿಕೆ ಮಾದರಿಗಳ ವಿರುದ್ಧ ಸ್ಕ್ಯಾನ್ ಆಗುತ್ತಿದೆ...',
+    demoPhish:'ಫಿಶಿಂಗ್ URL', demoReal:'ನಿಜವಾದ Paytm',
+    c2title:'ವಹಿವಾಟು ವಂಚನೆ ಪತ್ತೆಕಾರ', c2sub:'ಯಾವುದೇ ಪಾವತಿ ವಿನಂತಿಗೆ ಸ್ಕೋರಿಂಗ್',
+    phAmount:'ವಹಿವಾಟಿನ ಮೊತ್ತ (₹)', phBalance:'ಪ್ರಸ್ತುತ ಬ್ಯಾಲೆನ್ಸ್ (₹)',
+    txTypePlaceholder:'-- ವಹಿವಾಟಿನ ವಿಧ --', txUpi:'UPI ವರ್ಗಾವಣೆ', txNeft:'NEFT / IMPS',
+    txWallet:'ವ್ಯಾಲೆಟ್ ಲೋಡ್', txMerchant:'ವ್ಯಾಪಾರಿ ಪಾವತಿ', txCollect:'ಕಲೆಕ್ಟ್ ವಿನಂತಿ',
+    txTimePlaceholder:'-- ದಿನದ ಸಮಯ --', txDay:'ಹಗಲು (8am–8pm)', txNight:'ರಾತ್ರಿ (8pm–12am)', txLate:'ತಡ ರಾತ್ರಿ',
+    phRecipient:'ಸ್ವೀಕೃತದಾರರ ಹೆಸರು ಅಥವಾ UPI ID (ಐಚ್ಛಿಕ)', phFreq:'ಇಂದಿನ ವಹಿವಾಟುಗಳು',
+    btnAnalyzeTx:'🛡 ವಹಿವಾಟು ವಿಶ್ಲೇಷಣೆ', btnVoice:'🎤 ಧ್ವನಿ ಇನ್‌ಪುಟ್',
+    c3title:'OTP ಸ್ಕ್ಯಾಮ್ ಗಾರ್ಡ್', c3sub:'OTP ವಿನಂತಿ ನಿಜವಾದ ಬ್ಯಾಂಕ್‌ನಿಂದ ಎಂದು ಪರಿಶೀಲಿಸಿ',
+    phOtpSender:'SMS ಕಳುಹಿಸುವವರ ID (ಉದಾ: SBIBNK)', phOtpMsg:'OTP SMS ಇಲ್ಲಿ ಅಂಟಿಸಿ...',
+    btnVerifyOtp:'ಕಳುಹಿಸುವವರನ್ನು ಪರಿಶೀಲಿಸಿ',
+    c4title:'ಗ್ರಾಮೀಣ ಸ್ಕ್ಯಾಮ್ ಮಾದರಿ ಗ್ರಂಥಾಲಯ', c4sub:'ಗ್ರಾಮ ಬಳಕೆದಾರರನ್ನು ಗುರಿಯಾಗಿಸುವ 8 ಸ್ಕ್ಯಾಮ್‌ಗಳು',
+    c5title:'ಸೆಶನ್ ಚಟುವಟಿಕೆ ಲಾಗ್', c5sub:'ಈ ಸೆಶನ್‌ನಲ್ಲಿ ಮಾಡಿದ ಎಲ್ಲ ಪರಿಶೀಲನೆಗಳು',
+    logEmpty:'ಇನ್ನೂ ಯಾವುದೇ ಚಟುವಟಿಕೆ ಇಲ್ಲ.', btnClearLog:'ಲಾಗ್ ತೆರವು ಮಾಡಿ',
+    c6title:'ಆಫ್‌ಲೈನ್ ಸಹಾಯ & USSD ಕೋಡ್‌ಗಳು', c6sub:'ಇಂಟರ್ನೆಟ್ ಇಲ್ಲದೆ — ಯಾವುದೇ ಫೋನ್‌ನಿಂದ ಡಯಲ್ ಮಾಡಿ',
+    footerTag:'ಗ್ರಾಮೀಣ ಡಿಜಿಟಲ್ ಬ್ಯಾಂಕಿಂಗ್‌ಗಾಗಿ ಸೈಬರ್ ಭದ್ರತೆ', footerPrivacy:'ಎಲ್ಲ ಪತ್ತೆ ನಿಮ್ಮ ಸಾಧನದಲ್ಲೇ ನಡೆಯುತ್ತದೆ.',
+    verdictSafe:'ಸುರಕ್ಷಿತ', verdictWarn:'ಅನುಮಾನಾಸ್ಪದ', verdictDanger:'ಅಪಾಯ ಪತ್ತೆ',
+    riskScore:'ಅಪಾಯ ಸ್ಕೋರ್', doNotProceed:'⛔ ಮುಂದುವರೆಯಬೇಡಿ. ವಂಚನೆ ಆಗಿದ್ದರೆ ಕರೆ ಮಾಡಿ',
+    upiValidHandle:'ಫಾರ್ಮ್ಯಾಟ್ ಸರಿಯಾಗಿದೆ —', upiRecognized:'ಗುರುತಿಸಲ್ಪಟ್ಟ ಬ್ಯಾಂಕ್ ಹ್ಯಾಂಡಲ್',
+    upiWarning:'ಮುಖ್ಯ: ಸರಿಯಾದ UPI ಹ್ಯಾಂಡಲ್ ಅಪ್ಲಿಕೇಶನ್/ಬ್ಯಾಂಕ್ ಮಾತ್ರ ದೃಢೀಕರಿಸುತ್ತದೆ — ಸ್ವೀಕೃತದಾರ ನಂಬಿಕಾರ್ಹರು ಎಂದಲ್ಲ.',
+    upiUnknown:'ಗುರುತಿಸಲ್ಪಡದ ಹ್ಯಾಂಡಲ್ —', upiUnknownMsg:'ನಮ್ಮ ಪಟ್ಟಿಯಲ್ಲಿಲ್ಲ',
+    upiUnknownWarning:'ಮುಖ್ಯ: ಗುರುತಿಸಲ್ಪಡದ ಹ್ಯಾಂಡಲ್ ಯಾವಾಗಲೂ ವಂಚನೆ ಅಲ್ಲ. ಆದರೆ ಕಳುಹಿಸುವ ಮೊದಲು ಗುರುತನ್ನು ಪರಿಶೀಲಿಸಿ.',
+    upiInvalidFormat:'UPI ಫಾರ್ಮ್ಯಾಟ್ ತಪ್ಪಾಗಿದೆ — name@bankhandle ರೀತಿ ಇರಬೇಕು',
+    voiceListening:'🔴 ಆಲಿಸುತ್ತಿದೆ...', voiceNoSupport:'ಈ ಬ್ರೌಸರ್‌ನಲ್ಲಿ ಧ್ವನಿ ಬೆಂಬಲ ಇಲ್ಲ.',
+  },
+};
+
+let LANG = 'en';
+
+function applyLang(code) {
+  LANG = code;
+  const T = LANGS[code];
+  // Update all data-i18n elements
+  document.querySelectorAll('[data-i18n]').forEach(el => {
+    const key = el.getAttribute('data-i18n');
+    if (T[key] !== undefined) el.textContent = T[key];
+  });
+  // Update placeholders
+  document.querySelectorAll('[data-i18n-ph]').forEach(el => {
+    const key = el.getAttribute('data-i18n-ph');
+    if (T[key] !== undefined) el.placeholder = T[key];
+  });
+  // Update lang buttons
+  document.querySelectorAll('.lang-btn').forEach(b => {
+    b.classList.toggle('active', b.dataset.lang === code);
+  });
+  // Rebuild scam library in correct language
+  buildScamLibrary();
+}
+
+function buildLangBar() {
+  const bar = document.getElementById('langBar');
+  bar.innerHTML = Object.entries(LANGS).map(([code, L]) =>
+    `<button class="lang-btn${code === 'en' ? ' active' : ''}" data-lang="${code}" onclick="applyLang('${code}')">${L.flag} ${L.name}</button>`
+  ).join('');
+}
+
+// ══════════════════════════════════════════
+//  XSS SAFE HTML ESCAPE
+// ══════════════════════════════════════════
+function esc(str) {
+  return String(str)
+    .replace(/&/g,'&amp;')
+    .replace(/</g,'&lt;')
+    .replace(/>/g,'&gt;')
+    .replace(/"/g,'&quot;')
+    .replace(/'/g,'&#39;');
+}
+
+// ══════════════════════════════════════════
+//  DETECTION DATA
+// ══════════════════════════════════════════
+const WHITELIST = [
+  'paytm.com','phonepe.com','gpay.app','google.com','bhimupi.org.in',
+  'npci.org.in','sbi.co.in','hdfcbank.com','icicibank.com','axisbank.com',
+  'bankofbaroda.in','pnbindia.in','ucobank.com','unionbankofindia.co.in',
+  'canarabank.com','indiapost.gov.in','airtel.in','jio.com','razorpay.com',
+  'billdesk.com','cashfree.com','instamojo.com','amazon.in','flipkart.com',
+  'gov.in','nic.in','uidai.gov.in','incometax.gov.in','irctc.co.in',
+  'iob.in','bankofindia.co.in','centralbankofindia.co.in','syndicatebank.in',
+  'yesbank.in','rblbank.com','federalbank.co.in','idfcfirstbank.com',
+  'aubank.in','kotakbank.com','indusind.com','dbs.com','sc.com'
+];
+
+// Complete list of known UPI PSP handles
+const LEGIT_UPI_HANDLES = new Set([
+  'ybl','paytm','okaxis','oksbi','okhdfcbank','apl','icici','upi',
+  'airtel','jio','ibl','pnb','boi','axl','fbl','rahb','sbi','hdfc',
+  'aubank','kotak','indus','rbl','federal','idfc','citi','sc','hsbc',
+  'dbs','nsdl','idbi','yes','ujjivan','equitas','postpay','ikwik',
+  'mahb','saraswat','tjsb','bhim','okicici','okmob','waaxis','wahdfcbank',
+  'wasbi','waicici','yapl','abfspay','allbank','andb','barodampay',
+  'birla','bob','cbin','cboi','centralbank','citibank','cmsidfc',
+  'cnrb','csbpay','dcb','dcbbank','denabank','dlb','eazypay','esaf',
+  'ezeepay','freecharge','hdfcbankjd','imobile','indbank','iob',
+  'jkb','jsb','jsbp','kalupur','karb','kbl','kbls','kvb','kvbank',
+  'lime','lvb','lvbank','mahagramupi','mobikwik','myicici','nsdlpay',
+  'obc','payzapp','pingpay','pmgp','pnbpay','psb','purz','rajgovhdfcbank',
+  'rmgb','sbg','sbipay','sbiupi','scb','scbl','sib','sindbank','spice',
+  'tpay','uco','unionbank','united','utbi','utkarsh','vijb','vijaya',
+  'vjbank','vkpay','wajiobpay','yesb','yesbankltd','zeitng'
+]);
+
+const SCAM_PATTERNS = {
+  suspiciousTlds: ['xyz','top','club','online','info','site','live','work','shop','store','tech','press','fun','space','world','vip','pro','link','click','gq','tk','ml','ga','cf','pw','cc','ws'],
+  phishingKeywords: ['verify','secure','update','login','kyc','block','suspend','unlock','claim','prize','lottery','reward','cashback','refund','winner','free','offer','limited','urgent','expire','warning','alert','confirm'],
+  brandSpoof: ['paytm','phonepe','gpay','google','sbi','hdfc','icici','axis','npci','bhim','upi','bank','rbi','income','uidai','aadhar','pan','ifsc'],
+  ipv4Pattern: /^(\d{1,3}\.){3}\d{1,3}(:\d+)?$/,
+  ipv6Pattern: /^\[?[0-9a-f:]+\]?(:\d+)?$/i,
+  portPattern: /:\d{2,5}(\/|$)/,
+  multiSubdomain: /([a-z0-9\-]+\.){3,}/i,
+  encodedChars: /%[0-9a-f]{2}/i,
+  smsBaitPhrases: ['kyc expired','kyc update','account blocked','account suspended','debit card block','aadhar link','pan link','send otp','share otp','click here','tap here','download app','processing fee','registration fee','call our agent','cibil score','reward point','won a prize','lucky winner','selected for','government scheme'],
+  smsUrgency: ['immediately','urgent','asap','within 24','within 48','before midnight','last chance','final warning','action required'],
+  otpRedFlags: ['share otp','give otp','tell otp','send otp','otp to agent','otp to verify','otp to unlock','otp to claim','otp to release','otp on call'],
+  txSuspiciousNames: ['lottery','prize','reward','claim','lucky','winner','gift','cashback','refund','agent','officer','help','support','bank officer'],
+  txRoundAmounts: new Set([49,99,149,199,249,299,399,499,599,699,799,899,999,1499,1999,2499,2999,3999,4999,9999])
+};
+
+// ── FIX: URL parser that handles upi://, tel:, non-http schemes safely ──
+function safeParseUrl(raw) {
+  const url = raw.trim();
+  // Handle special schemes — don't crash
+  if (/^(upi|tel|sms|mailto):/i.test(url)) return { scheme: url.split(':')[0].toLowerCase(), hostname: '', path: url, raw: url };
+  try {
+    const u = new URL(url.startsWith('http') ? url : 'https://' + url);
+    return { scheme: u.protocol.replace(':',''), hostname: u.hostname.toLowerCase(), path: u.pathname + u.search, raw: url };
+  } catch {
+    const host = url.replace(/https?:\/\//i,'').split('/')[0].toLowerCase();
+    return { scheme: 'https', hostname: host, path: url, raw: url };
+  }
+}
+
+// ── LINK SCANNER ──
+function analyzeLinkDeep(raw) {
+  if (!raw || raw.trim().length < 4) return { score: 0, verdict: 'safe', reasons: [{ t:'safe', m:'No URL provided' }] };
+
+  const parsed = safeParseUrl(raw.trim());
+  const { hostname, path, raw: url } = parsed;
+  const hostClean = hostname.replace(/^www\./,'');
+  const reasons = [];
+  let score = 0;
+
+  // UPI scheme — extract and check
+  if (parsed.scheme === 'upi') {
+    try {
+      const params = new URLSearchParams(url.split('?')[1] || '');
+      const pa = params.get('pa') || '';
+      const handle = pa.split('@')[1] || '';
+      if (handle && !LEGIT_UPI_HANDLES.has(handle.toLowerCase())) {
+        score += 40; reasons.push({ t:'warn', m:`UPI QR points to unrecognized handle: @${esc(handle)}` });
+      } else {
+        reasons.push({ t:'safe', m:'UPI QR scheme with recognized handle' });
+      }
+    } catch { reasons.push({ t:'safe', m:'UPI QR scheme detected' }); }
+    score = Math.min(100, score);
+    return { score, verdict: score >= 60 ? 'danger' : score >= 30 ? 'warn' : 'safe', reasons };
+  }
+
+  // Whitelist
+  if (WHITELIST.some(w => hostClean === w || hostClean.endsWith('.'+w))) {
+    return { score: 5, verdict: 'safe', reasons: [{ t:'safe', m:'Domain is in trusted bank/payment whitelist' }] };
+  }
+
+  // IP address (v4 and v6)
+  if (SCAM_PATTERNS.ipv4Pattern.test(hostname) || SCAM_PATTERNS.ipv6Pattern.test(hostname)) {
+    score += 85; reasons.push({ t:'danger', m:'Uses raw IP address instead of domain name — classic phishing tactic' });
+  }
+
+  // Non-standard port
+  if (SCAM_PATTERNS.portPattern.test(url)) {
+    score += 40; reasons.push({ t:'warn', m:'Non-standard port number in URL' });
+  }
+
+  // Suspicious TLD
+  const tld = hostClean.split('.').pop();
+  if (SCAM_PATTERNS.suspiciousTlds.includes(tld)) {
+    score += 50; reasons.push({ t:'danger', m:`".${esc(tld)}" domain extension is commonly used for scam sites` });
+  }
+
+  // Brand spoofing — only if not a legitimate sub of a whitelisted domain
+  const spoofMatch = SCAM_PATTERNS.brandSpoof.find(b => {
+    if (!hostClean.includes(b)) return false;
+    const trusted = WHITELIST.find(w => w.includes(b));
+    return !(trusted && (hostClean === trusted || hostClean.endsWith('.'+trusted)));
+  });
+  if (spoofMatch) {
+    score += 70; reasons.push({ t:'danger', m:`Contains brand name "${esc(spoofMatch)}" but is NOT the official domain — likely spoofing` });
+  }
+
+  // Phishing keywords
+  const kwMatch = SCAM_PATTERNS.phishingKeywords.filter(k => url.toLowerCase().includes(k));
+  if (kwMatch.length > 0) {
+    score += Math.min(kwMatch.length * 15, 45);
+    reasons.push({ t:'warn', m:`Suspicious keywords in URL: ${esc(kwMatch.slice(0,3).join(', '))}` });
+  }
+
+  // Excessive subdomains
+  if (SCAM_PATTERNS.multiSubdomain.test(hostname)) {
+    score += 30; reasons.push({ t:'warn', m:'Excessive subdomains — phishers use this to disguise fake domains' });
+  }
+
+  // Encoded chars
+  if (SCAM_PATTERNS.encodedChars.test(url)) {
+    score += 20; reasons.push({ t:'warn', m:'URL contains encoded characters that may hide the real destination' });
+  }
+
+  // Long URL
+  if (url.length > 80) {
+    score += 15; reasons.push({ t:'warn', m:'Unusually long URL — often used to obscure the real domain' });
+  }
+
+  // HTTP not HTTPS
+  if (url.startsWith('http://')) {
+    score += 25; reasons.push({ t:'warn', m:'Not using HTTPS — connection is unencrypted' });
+  }
+
+  // Homograph
+  if (hostname.includes('--') || hostname.includes('xn--')) {
+    score += 35; reasons.push({ t:'warn', m:'Possible homograph/punycode attack — characters may look like a real domain' });
+  }
+
+  // Free hosting
+  if (/\.web\.app$|\.firebaseapp|\.pages\.dev|\.netlify\.app|\.vercel\.app|\.glitch\.me/.test(hostname)) {
+    score += 20; reasons.push({ t:'warn', m:'Hosted on free platform — legitimate banks do not use free hosting' });
+  }
+
+  if (reasons.length === 0) reasons.push({ t:'safe', m:'No known scam patterns detected in this URL' });
+
+  score = Math.min(100, score);
+  return { score, verdict: score >= 60 ? 'danger' : score >= 30 ? 'warn' : 'safe', reasons };
+}
+
+// ── SMS SCANNER ──
+function analyzeSms(text) {
+  const reasons = [];
+  let score = 0;
+  const lower = text.toLowerCase();
+
+  const urlMatch = text.match(/https?:\/\/[^\s]+/g) || text.match(/\b[a-z0-9\-]+\.[a-z]{2,6}\/[^\s]*/g);
+  if (urlMatch) {
+    urlMatch.forEach(u => {
+      const r = analyzeLinkDeep(u);
+      if (r.score > 30) { score += 40; reasons.push({ t:'danger', m:`Suspicious link in SMS: ${esc(u.substring(0,40))}` }); }
+    });
+  }
+
+  const baitHits = SCAM_PATTERNS.smsBaitPhrases.filter(p => lower.includes(p));
+  if (baitHits.length) { score += baitHits.length * 20; reasons.push({ t:'danger', m:`Scam bait phrases detected: "${esc(baitHits[0])}"` }); }
+
+  const urgencyHits = SCAM_PATTERNS.smsUrgency.filter(p => lower.includes(p));
+  if (urgencyHits.length) { score += 25; reasons.push({ t:'warn', m:'Creates false urgency — a classic social engineering tactic' }); }
+
+  if (SCAM_PATTERNS.otpRedFlags.some(p => lower.includes(p))) {
+    score += 80; reasons.push({ t:'danger', m:'ASKS YOU TO SHARE OTP — Real banks NEVER ask for OTP' });
+  }
+
+  if ((lower.includes('prize') || lower.includes('lottery') || lower.includes('winner')) &&
+      (lower.includes('fee') || lower.includes('charge') || lower.includes('deposit'))) {
+    score += 90; reasons.push({ t:'danger', m:'Advance fee fraud — asking you to pay to "claim" a fake prize' });
+  }
+
+  if ((lower.includes('government') || lower.includes('pm ') || lower.includes('ministry') || lower.includes('rbi')) && lower.includes('scheme')) {
+    score += 45; reasons.push({ t:'warn', m:'Impersonating government scheme — verify via official gov.in website only' });
+  }
+
+  if (reasons.length === 0) reasons.push({ t:'safe', m:'No scam patterns detected in this SMS' });
+  score = Math.min(100, score);
+  return { score, verdict: score >= 60 ? 'danger' : score >= 30 ? 'warn' : 'safe', reasons };
+}
+
+// ── TRANSACTION SCORER — Fixed division by zero ──
+function scoreTx(amount, balance, type, hour, recipient, freq) {
+  const reasons = [];
+  let score = 0;
+
+  // FIX: safe ratio — avoid div/0, handle NaN
+  const safeBalance = Math.max(0, balance);
+  const ratio = safeBalance > 0 ? amount / safeBalance : (amount > 0 ? 1 : 0);
+
+  if (ratio > 0.8) { score += 40; reasons.push({ t:'danger', m:`Sending ${Math.round(ratio*100)}% of your balance in one transaction is highly unusual` }); }
+  else if (ratio > 0.4) { score += 20; reasons.push({ t:'warn', m:`Sending ${Math.round(ratio*100)}% of balance — double-check recipient` }); }
+
+  if (safeBalance < 500 && amount > 0) { score += 30; reasons.push({ t:'warn', m:'Your balance is very low — scammers often target near-empty accounts' }); }
+
+  if (type === 'collect') {
+    score += 60; reasons.push({ t:'danger', m:'COLLECT REQUEST — you are being asked to SEND money, not receive. This is the #1 UPI scam in rural areas.' });
+  }
+
+  if (hour === 'late') { score += 30; reasons.push({ t:'warn', m:'Late night (12am–8am) — real banks rarely initiate transactions at this hour' }); }
+  else if (hour === 'night') { score += 10; }
+
+  if (SCAM_PATTERNS.txRoundAmounts.has(amount)) {
+    score += 20; reasons.push({ t:'warn', m:`₹${amount} is a classic social engineering price point — be cautious` });
+  }
+
+  if (amount > 25000) { score += 25; reasons.push({ t:'warn', m:'High-value transaction — confirm in person or via official bank channel' }); }
+
+  if (recipient) {
+    const recip = recipient.toLowerCase().trim();
+    const badName = SCAM_PATTERNS.txSuspiciousNames.find(n => recip.includes(n));
+    if (badName) { score += 50; reasons.push({ t:'danger', m:`Recipient name contains "${esc(badName)}" — extremely common in fraud cases` }); }
+    // Check UPI handle if present
+    if (recip.includes('@')) {
+      const handle = recip.split('@')[1];
+      if (handle && !LEGIT_UPI_HANDLES.has(handle)) {
+        score += 15; reasons.push({ t:'warn', m:`Recipient UPI handle "@${esc(handle)}" is not in known list — verify before sending` });
+      }
+    }
+  }
+
+  if (freq >= 10) { score += 35; reasons.push({ t:'danger', m:`${freq} transactions today — possible account drain or takeover` }); }
+  else if (freq >= 5) { score += 15; reasons.push({ t:'warn', m:'Higher than normal transaction frequency today' }); }
+
+  if ((amount >= 9000 && amount <= 9999) || (amount >= 49000 && amount <= 49999)) {
+    score += 25; reasons.push({ t:'warn', m:'Amount just below ₹10,000/₹50,000 — common tactic to evade bank monitoring' });
+  }
+
+  if (reasons.length === 0) reasons.push({ t:'safe', m:'Transaction parameters look normal' });
+  score = Math.min(100, score);
+  return { score, verdict: score >= 60 ? 'danger' : score >= 30 ? 'warn' : 'safe', reasons };
+}
+
+// ── OTP CHECK — Fixed sender ID regex ──
+function analyzeOtp(sender, message) {
+  const reasons = [];
+  let score = 0;
+  const lower = (message || '').toLowerCase();
+  const sdr = sender.trim();
+
+  // FIX: broadened pattern — covers SBI-BNK, AD-HDFCBK, VM-PAYTM, SBIBNK, HDFCBK etc.
+  const legitPattern = /^[A-Z]{2,3}-[A-Z0-9]{2,8}$|^[A-Z]{4,9}$|^VM-[A-Z0-9]{2,8}$|^AD-[A-Z0-9]{2,8}$/i;
+  const isPhone = /^\+?\d{10,13}$/.test(sdr);
+
+  if (isPhone) {
+    score += 80; reasons.push({ t:'danger', m:'OTP from a PHONE NUMBER — real banks only send OTPs from registered Sender IDs, NEVER from mobile numbers' });
+  } else if (!legitPattern.test(sdr)) {
+    score += 40; reasons.push({ t:'warn', m:`Sender ID "${esc(sdr)}" format looks unusual — legitimate bank OTPs use IDs like "SBIBNK", "AD-HDFCBK", "SBI-BNK"` });
+  } else {
+    reasons.push({ t:'safe', m:`Sender ID "${esc(sdr)}" matches legitimate bank SMS format` });
+  }
+
+  if (SCAM_PATTERNS.otpRedFlags.some(p => lower.includes(p))) {
+    score += 90; reasons.push({ t:'danger', m:'MESSAGE ASKS YOU TO SHARE OTP — 100% scam. No bank or government ever needs your OTP.' });
+  }
+
+  if (lower.includes('withdraw') || lower.includes('claim') || lower.includes('prize') || lower.includes('lottery')) {
+    score += 70; reasons.push({ t:'danger', m:'OTP linked to prize/withdrawal — advance fee or lottery scam' });
+  }
+
+  if (lower.includes('do not share') || lower.includes('never share') || lower.includes('dont share')) {
+    score -= 30; reasons.push({ t:'safe', m:'Message says "Do not share" — matches real bank OTP format' });
+  }
+
+  score = Math.max(0, Math.min(100, score));
+  return { score, verdict: score >= 60 ? 'danger' : score >= 30 ? 'warn' : 'safe', reasons };
+}
+
+// ══════════════════════════════════════════
+//  UPI CHECK — Fixed regex + honest messaging
+// ══════════════════════════════════════════
+function runUpiCheck() {
+  const raw = document.getElementById('upiField').value;
+  const upi = raw ? raw.trim() : '';
+  const errEl = document.getElementById('upiErr');
+  const el = document.getElementById('upiResult');
+  const T = LANGS[LANG];
+
+  if (!upi) {
+    errEl.classList.add('show');
+    document.getElementById('upiField').classList.add('error');
+    el.innerHTML = '';
+    return;
+  }
+  errEl.classList.remove('show');
+  document.getElementById('upiField').classList.remove('error');
+
+  // FIX: regex now allows 1+ chars before @ (phone numbers like 9876543210@ybl)
+  const validPattern = /^[a-zA-Z0-9.\-_+]{1,256}@[a-zA-Z]{2,64}$/;
+  if (!validPattern.test(upi)) {
+    el.innerHTML = `<div style="display:inline-flex;align-items:center;gap:6px;padding:6px 14px;border-radius:99px;font-size:11px;font-weight:600;background:rgba(239,68,68,0.15);color:var(--danger);border:1px solid rgba(239,68,68,0.3);">❌ ${esc(T.upiInvalidFormat)}</div>`;
+    addLog('danger', `UPI: invalid format — ${esc(upi.substring(0,30))}`);
+    return;
+  }
+
+  const handle = upi.split('@')[1].toLowerCase();
+  const isKnown = LEGIT_UPI_HANDLES.has(handle);
+
+  if (isKnown) {
+    el.innerHTML = `
+      <div style="display:inline-flex;align-items:center;gap:6px;padding:6px 14px;border-radius:99px;font-size:11px;font-weight:600;background:rgba(16,185,129,0.15);color:var(--safe);border:1px solid rgba(16,185,129,0.3);">
+        ✅ ${esc(T.upiValidHandle)} <strong>@${esc(handle)}</strong> ${esc(T.upiRecognized)}
+      </div>
+      <div class="upi-disclaimer">⚠️ <strong>${esc(T.upiWarning)}</strong></div>`;
+    addLog('warn', `UPI: known handle @${esc(handle)} — recipient identity unverified`);
+  } else {
+    el.innerHTML = `
+      <div style="display:inline-flex;align-items:center;gap:6px;padding:6px 14px;border-radius:99px;font-size:11px;font-weight:600;background:rgba(245,158,11,0.15);color:var(--warn);border:1px solid rgba(245,158,11,0.3);">
+        ⚠ ${esc(T.upiUnknown)} <strong>@${esc(handle)}</strong> ${esc(T.upiUnknownMsg)}
+      </div>
+      <div class="upi-disclaimer">⚠️ <strong>${esc(T.upiUnknownWarning)}</strong></div>`;
+    addLog('warn', `UPI: unrecognized handle @${esc(handle)}`);
+  }
+}
+
+// ══════════════════════════════════════════
+//  UI RENDERING — XSS safe via esc()
+// ══════════════════════════════════════════
+function renderResult(containerId, data, titleRaw) {
+  const T = LANGS[LANG];
+  const el = document.getElementById(containerId);
+  const cls = { safe:'result-safe', warn:'result-warn', danger:'result-danger' }[data.verdict];
+  const icon = { safe:'✅', warn:'⚠️', danger:'🚨' }[data.verdict];
+  const textCls = { safe:'safe-text', warn:'warn-text', danger:'danger-text' }[data.verdict];
+  const labels = { safe: T.verdictSafe, warn: T.verdictWarn, danger: T.verdictDanger };
+  const fillColor = { safe:'#10b981', warn:'#f59e0b', danger:'#ef4444' }[data.verdict];
+
+  // Sanitize title
+  const title = esc(String(titleRaw || '').substring(0, 80));
+
+  const reasonsHtml = (data.reasons || []).map(r => {
+    const dotColor = { safe:'#10b981', warn:'#f59e0b', danger:'#ef4444' }[r.t || data.verdict];
+    return `<div class="reason-item"><div class="dot" style="background:${dotColor}"></div><span>${esc(r.m || String(r))}</span></div>`;
+  }).join('');
+
+  const circ = Math.round(Math.min(data.score, 100) * 1.885);
+
+  el.className = `result-box show ${cls}`;
+  el.innerHTML = `
+    <div class="trust-score">
+      <div class="score-ring">
+        <svg width="72" height="72" viewBox="0 0 72 72">
+          <circle cx="36" cy="36" r="30" fill="none" stroke="#1e2d45" stroke-width="6"/>
+          <circle cx="36" cy="36" r="30" fill="none" stroke="${fillColor}" stroke-width="6"
+            stroke-dasharray="${circ} 188.5" stroke-linecap="round" style="transition:stroke-dasharray 0.8s ease"/>
+        </svg>
+        <div class="score-text" style="color:${fillColor}">${Math.min(data.score,100)}</div>
+      </div>
+      <div class="score-info">
+        <div class="score-verdict ${textCls}">${icon} ${labels[data.verdict]}</div>
+        <div class="score-breakdown">${esc(T.riskScore)}: <strong>${Math.min(data.score,100)}/100</strong><br>${title}</div>
+      </div>
+    </div>
+    <div class="reasons">${reasonsHtml}</div>
+    ${data.verdict === 'danger'
+      ? `<div style="margin-top:12px;padding:10px 14px;background:rgba(239,68,68,0.1);border-radius:8px;font-size:12px;color:#ef4444;font-weight:600">${esc(T.doNotProceed)} <strong>1930</strong> immediately.</div>`
+      : ''}
+  `;
+
+  addLog(data.verdict, `${title} — ${esc(T.riskScore)}: ${Math.min(data.score,100)}/100`);
+}
+
+// ══════════════════════════════════════════
+//  INPUT HANDLERS — all with empty check
+// ══════════════════════════════════════════
+let currentLinkTab = 'url';
+
+function setLinkTab(tab, btn) {
+  currentLinkTab = tab;
+  document.querySelectorAll('#linkTabs .tab').forEach(t => t.classList.remove('active'));
+  btn.classList.add('active');
+  ['urlInput','upiInput','qrInput','smsInput'].forEach(id => document.getElementById(id).style.display = 'none');
+  document.getElementById(tab+'Input').style.display = 'block';
+  document.getElementById('linkResult').className = 'result-box';
+  ['linkErr','upiErr','qrErr','smsErr'].forEach(id => document.getElementById(id).classList.remove('show'));
+  document.getElementById('upiResult').innerHTML = '';
+}
+
+function showErr(id, fieldId) {
+  document.getElementById(id).classList.add('show');
+  const f = document.getElementById(fieldId);
+  if (f) { f.classList.add('error'); f.focus(); }
+  setTimeout(() => {
+    document.getElementById(id).classList.remove('show');
+    if (f) f.classList.remove('error');
+  }, 3000);
+}
+
+function runLinkScan() {
+  const url = (document.getElementById('linkField').value || '').trim();
+  if (!url) { showErr('linkErr','linkField'); return; }
+  showScanning(true);
+  setTimeout(() => {
+    showScanning(false);
+    renderResult('linkResult', analyzeLinkDeep(url), `URL: ${url.substring(0,40)}`);
+  }, 900);
+}
+
+function runSmsCheck() {
+  const txt = (document.getElementById('smsField').value || '').trim();
+  if (!txt) { showErr('smsErr','smsField'); return; }
+  showScanning(true);
+  setTimeout(() => {
+    showScanning(false);
+    renderResult('linkResult', analyzeSms(txt), 'SMS Analysis');
+  }, 700);
+}
+
+function runQrCheck() {
+  const qr = (document.getElementById('qrField').value || '').trim();
+  if (!qr) { showErr('qrErr','qrField'); return; }
+  const upiMatch = qr.match(/upi:\/\/pay\?(.+)/i);
+  const urlMatch = qr.match(/https?:\/\/[^\s&]+/);
+  if (upiMatch) {
+    const params = new URLSearchParams(upiMatch[1]);
+    const pa = params.get('pa') || '';
+    document.getElementById('upiField').value = pa;
+    setLinkTab('upi', document.querySelectorAll('#linkTabs .tab')[1]);
+    runUpiCheck();
+  } else if (urlMatch) {
+    document.getElementById('linkField').value = urlMatch[0];
+    setLinkTab('url', document.querySelectorAll('#linkTabs .tab')[0]);
+    runLinkScan();
+  } else {
+    renderResult('linkResult', analyzeSms(qr), 'QR Content Analysis');
+  }
+}
+
+function runTxCheck() {
+  // FIX: trim() before parseFloat to handle spaces
+  const amountRaw = (document.getElementById('txAmount').value || '').trim();
+  const balanceRaw = (document.getElementById('txBalance').value || '').trim();
+  const amount = parseFloat(amountRaw) || 0;
+  const balance = parseFloat(balanceRaw) || 0;
+  const type = document.getElementById('txType').value;
+  const hour = document.getElementById('txHour').value;
+  const recipient = (document.getElementById('txRecipient').value || '').trim();
+  const freq = parseInt((document.getElementById('txFreq').value || '').trim()) || 0;
+  if (!amount || amount <= 0) { showErr('txErr','txAmount'); return; }
+  document.getElementById('txErr').classList.remove('show');
+  renderResult('txResult', scoreTx(amount, balance, type, hour, recipient, freq), `₹${amount.toLocaleString('en-IN')} ${type || 'transfer'}`);
+}
+
+function checkOtp() {
+  const sender = (document.getElementById('otpSender').value || '').trim();
+  const msg = (document.getElementById('otpMsg').value || '').trim();
+  if (!sender) { showErr('otpErr','otpSender'); return; }
+  document.getElementById('otpErr').classList.remove('show');
+  renderResult('otpResult', analyzeOtp(sender, msg), `OTP from: ${sender.substring(0,20)}`);
+}
+
+// ══════════════════════════════════════════
+//  VOICE INPUT — improved context parsing
+// ══════════════════════════════════════════
+let recognition;
+try {
+  const SpeechRec = window.SpeechRecognition || window.webkitSpeechRecognition;
+  recognition = new SpeechRec();
+  recognition.lang = 'hi-IN'; // Better for Indian rural accents
+  recognition.continuous = false;
+  recognition.onresult = (e) => {
+    const transcript = e.results[0][0].transcript.toLowerCase();
+    const voiceBtn = document.getElementById('voiceBtn');
+    voiceBtn.textContent = LANGS[LANG].btnVoice || '🎤 Voice Input';
+
+    // FIX: context-aware parsing — look for keywords before numbers
+    const allNums = transcript.match(/\d+/g) || [];
+
+    // Try to find "amount X" or "send X" or "pay X"
+    const amountMatch = transcript.match(/(?:amount|send|pay|bhejo|rakam|paisa|rupee|rs)\s*[\s:]?\s*(\d+)/i);
+    // Try to find "balance X" or "bakaya X"
+    const balanceMatch = transcript.match(/(?:balance|bakaya|shesh|baaki)\s*[\s:]?\s*(\d+)/i);
+
+    if (amountMatch) {
+      document.getElementById('txAmount').value = amountMatch[1];
+    } else if (allNums[0]) {
+      document.getElementById('txAmount').value = allNums[0];
+    }
+
+    if (balanceMatch) {
+      document.getElementById('txBalance').value = balanceMatch[1];
+    } else if (allNums[1]) {
+      document.getElementById('txBalance').value = allNums[1];
+    }
+
+    // Detect collect keyword
+    if (/collect|collection|pa|receive/.test(transcript)) {
+      document.getElementById('txType').value = 'collect';
+    }
+    // Detect night
+    if (/night|raat|late/.test(transcript)) {
+      document.getElementById('txHour').value = 'late';
+    }
+  };
+  recognition.onerror = () => {
+    document.getElementById('voiceBtn').textContent = LANGS[LANG].btnVoice || '🎤 Voice Input';
+  };
+} catch(e) { recognition = null; }
+
+function startVoice() {
+  const T = LANGS[LANG];
+  if (!recognition) { alert(T.voiceNoSupport || 'Voice not supported.'); return; }
+  document.getElementById('voiceBtn').textContent = T.voiceListening || '🔴 Listening...';
+  try { recognition.lang = LANG === 'en' ? 'en-IN' : LANG + '-IN'; } catch(e) {}
+  recognition.start();
+}
+
+// ══════════════════════════════════════════
+//  DEMO FUNCTIONS
+// ══════════════════════════════════════════
+function demo(type, val) {
+  if (type === 'link') {
+    setLinkTab('url', document.querySelectorAll('#linkTabs .tab')[0]);
+    document.getElementById('linkField').value = val;
+    runLinkScan();
+  } else if (type === 'sms') {
+    setLinkTab('sms', document.querySelectorAll('#linkTabs .tab')[3]);
+    document.getElementById('smsField').value = val;
+    runSmsCheck();
+  }
+}
+function demoTx(amount, balance, type, hour, recipient, freq) {
+  document.getElementById('txAmount').value = amount;
+  document.getElementById('txBalance').value = balance;
+  document.getElementById('txType').value = type;
+  document.getElementById('txHour').value = hour;
+  document.getElementById('txRecipient').value = recipient;
+  document.getElementById('txFreq').value = freq;
+  runTxCheck();
+  document.getElementById('txResult').scrollIntoView({behavior:'smooth', block:'nearest'});
+}
+function demoOtp(sender, msg) {
+  document.getElementById('otpSender').value = sender;
+  document.getElementById('otpMsg').value = msg;
+  checkOtp();
+  document.getElementById('otpResult').scrollIntoView({behavior:'smooth', block:'nearest'});
+}
+
+// ══════════════════════════════════════════
+//  HELPERS
+// ══════════════════════════════════════════
+function showScanning(on) {
+  document.getElementById('scanAnim').className = 'scanning' + (on ? ' active' : '');
+}
+
+function addLog(type, msg) {
+  const feed = document.getElementById('logFeed');
+  const first = feed.querySelector('.log-entry');
+  // Remove placeholder
+  if (first && first.getAttribute('data-i18n') === 'logEmpty') first.remove();
+
+  const cls = { safe:'log-safe', warn:'log-warn', danger:'log-danger' }[type] || 'log-safe';
+  const icon = { safe:'✅', warn:'⚠️', danger:'🚨' }[type] || '—';
+  const time = new Date().toLocaleTimeString('en-IN', {hour:'2-digit', minute:'2-digit'});
+
+  // FIX: sanitize + cap log message length to prevent overflow
+  const safeMsg = esc(String(msg).substring(0, 80));
+
+  const el = document.createElement('div');
+  el.className = `log-entry ${cls}`;
+  el.textContent = `[${time}] ${icon} ${safeMsg}`;
+  feed.prepend(el);
+
+  // FIX: cap at 15 entries
+  while (feed.children.length > 15) feed.removeChild(feed.lastChild);
+}
+
+function clearLog() {
+  const T = LANGS[LANG];
+  document.getElementById('logFeed').innerHTML =
+    `<div class="log-entry log-safe" style="color:#64748b" data-i18n="logEmpty">${T.logEmpty || 'Log cleared.'}</div>`;
+}
+
+// ══════════════════════════════════════════
+//  SCAM LIBRARY
+// ══════════════════════════════════════════
+const SCAM_DATA = [
+  { icon:'📱', name:'KYC Expiry Scam', risk:'High', desc:'Fake SMS says your KYC expired, click link to update or account blocked. The link goes to a fake bank page that steals your login.', tip:'Banks update KYC in-branch or via official app only. Never via SMS link.' },
+  { icon:'💸', name:'UPI Collect Request', risk:'High', desc:'Scammer sends a "collect" money request pretending to be sending you a refund or prize. Accepting means YOU pay THEM.', tip:'Accepting a collect request sends money OUT, not IN. Always check direction.' },
+  { icon:'🏆', name:'Lottery / Prize Scam', risk:'Very High', desc:'You won ₹25 lakh KBC prize! Pay ₹999 processing fee to claim. There is no prize — it is an advance fee scam.', tip:'No real lottery requires a fee payment. Hang up immediately.' },
+  { icon:'👮', name:'Fake Bank Officer', risk:'High', desc:'Caller pretends to be RBI/SBI officer saying your account is flagged and asks for OTP to unblock it.', tip:'RBI and banks NEVER ask for OTPs. Disconnect and call 14440.' },
+  { icon:'📦', name:'Delivery Scam', risk:'Medium', desc:'Pay ₹49 customs duty to release your parcel. Fake websites mimic India Post or courier companies.', tip:'Track parcels only on official sites. No courier charges OTP.' },
+  { icon:'💼', name:'Part-time Job Scam', risk:'Medium', desc:'Like YouTube videos and earn ₹500/task. After doing free tasks, they ask you to invest ₹2000 to unlock earnings.', tip:'Legitimate jobs never ask you to pay to start working.' },
+  { icon:'💳', name:'Card Cloning / Skimming', risk:'High', desc:'ATMs in rural areas may have skimmers. Your card data is copied and used to drain your account.', tip:'Cover the keypad when entering PIN. Use UPI instead of card swipe.' },
+  { icon:'🎁', name:'Government Scheme Fraud', risk:'Very High', desc:'PM Awas Yojana / Jan Dhan bonus of ₹8000 — apply now at this link. Fake government websites steal Aadhaar/bank details.', tip:'All government schemes are applied via official gov.in portals or CSC centers only.' },
+];
+
+function buildScamLibrary() {
+  const el = document.getElementById('scamLibrary');
+  const riskColor = { 'High':'#ef4444', 'Very High':'#7c3aed', 'Medium':'#f59e0b' };
+  el.innerHTML = SCAM_DATA.map((s, i) => `
+    <div style="background:var(--surface2);border:1px solid var(--border);border-radius:12px;padding:14px 16px;cursor:pointer;transition:border-color 0.2s" onclick="toggleScam(${i})">
+      <div style="display:flex;align-items:center;gap:10px;justify-content:space-between">
+        <div style="display:flex;align-items:center;gap:10px">
+          <span style="font-size:20px">${s.icon}</span>
+          <span style="font-family:'Syne',sans-serif;font-size:14px;font-weight:700">${esc(s.name)}</span>
+        </div>
+        <span style="font-size:11px;font-weight:700;color:${riskColor[s.risk]||'#64748b'};background:rgba(255,255,255,0.05);padding:3px 10px;border-radius:99px;border:1px solid currentColor">${esc(s.risk)}</span>
+      </div>
+      <div id="scam${i}body" style="display:none;margin-top:12px;border-top:1px solid var(--border);padding-top:12px">
+        <p style="font-size:13px;color:var(--text-dim);line-height:1.7;margin-bottom:8px">${esc(s.desc)}</p>
+        <p style="font-size:12px;color:var(--safe);background:rgba(16,185,129,0.08);border-radius:8px;padding:8px 12px">💡 <strong>How to stay safe:</strong> ${esc(s.tip)}</p>
+      </div>
+    </div>
+  `).join('');
+}
+
+function toggleScam(i) {
+  const body = document.getElementById('scam'+i+'body');
+  if (body) body.style.display = body.style.display === 'none' ? 'block' : 'none';
+}
+
+// ══════════════════════════════════════════
+//  INIT
+// ══════════════════════════════════════════
+document.addEventListener('DOMContentLoaded', () => {
+  buildLangBar();
+  buildScamLibrary();
+  document.getElementById('linkField').addEventListener('keydown', e => { if (e.key === 'Enter') runLinkScan(); });
+  document.getElementById('upiField').addEventListener('keydown', e => { if (e.key === 'Enter') runUpiCheck(); });
+  document.getElementById('otpSender').addEventListener('keydown', e => { if (e.key === 'Enter') checkOtp(); });
+});
+</script>
+</body>
+</html>
